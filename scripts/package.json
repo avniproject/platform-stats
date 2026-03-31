@@ -1,0 +1,13 @@
+{
+  "name": "platform-stats",
+  "version": "1.0.0",
+  "description": "Avni platform team reporting data collector",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "fetch": "node index.js"
+  },
+  "dependencies": {
+    "csv-parse": "^5.5.6"
+  }
+}

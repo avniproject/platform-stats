@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avni Platform Stats</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: 14px;
+  }
+
+  header {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
+  header .meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .range-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  .range-bar label { color: #94a3b8; }
+  .range-bar select {
+    background: #334155;
+    color: #f1f5f9;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  main { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── Cards ─────────────────────────────────────────── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .card .label { font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .6px; color: #64748b; margin-bottom: 6px; }
+  .card .value { font-size: 28px; font-weight: 700; color: #1e293b; line-height: 1; }
+  .card .sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .card.blue  .value { color: #2563eb; }
+  .card.green .value { color: #16a34a; }
+  .card.red   .value { color: #dc2626; }
+  .card.amber .value { color: #d97706; }
+  .card.purple .value { color: #7c3aed; }
+
+  /* ── Sections ──────────────────────────────────────── */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: #475569;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .chart-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .chart-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 900px) {
+    .chart-grid.cols-2, .chart-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+
+  .chart-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .chart-box h3 {
+    font-size: 13px; font-weight: 600; color: #334155;
+    margin-bottom: 14px;
+  }
+  .chart-box .chart-wrap { position: relative; }
+  .no-data {
+    color: #94a3b8; font-size: 13px; text-align: center;
+    padding: 32px 0; display: none;
+  }
+
+  /* Individual section: person cards */
+  .person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .person-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .person-card h4 {
+    font-size: 13px; font-weight: 600; color: #334155;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .person-card .chart-wrap { position: relative; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Avni Platform Stats</h1>
+    <div class="meta" id="data-date">Loading...</div>
+  </div>
+  <div class="range-bar">
+    <label>Range:</label>
+    <select id="range-select">
+      <option value="3">Last 3 months</option>
+      <option value="6">Last 6 months</option>
+      <option value="12">Last 12 months</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- Summary cards -->
+  <div class="cards">
+    <div class="card blue">
+      <div class="label">Commits</div>
+      <div class="value" id="card-commits">—</div>
+      <div class="sub" id="card-commits-sub">in selected range</div>
+    </div>
+    <div class="card purple">
+      <div class="label">Issues Closed</div>
+      <div class="value" id="card-issues">—</div>
+      <div class="sub">GitHub issues (all repos)</div>
+    </div>
+    <div class="card green">
+      <div class="label">Releases</div>
+      <div class="value" id="card-releases">—</div>
+      <div class="sub" id="card-releases-sub">avg — days between</div>
+    </div>
+    <div class="card amber">
+      <div class="label">Dev Hours</div>
+      <div class="value" id="card-devhrs">—</div>
+      <div class="sub" id="card-devpct">—% of total</div>
+    </div>
+    <div class="card red">
+      <div class="label">Incidents</div>
+      <div class="value" id="card-incidents">—</div>
+      <div class="sub">production incidents</div>
+    </div>
+  </div>
+
+  <!-- GitHub Activity -->
+  <div class="section">
+    <div class="section-title">GitHub Activity</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Commits per month (by contributor)</h3>
+        <div class="chart-wrap"><canvas id="chart-commits-month" height="220"></canvas></div>
+        <div class="no-data" id="nd-commits-month">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Issues closed per month (by repo)</h3>
+        <div class="chart-wrap"><canvas id="chart-issues-month" height="220"></canvas></div>
+        <div class="no-data" id="nd-issues-month">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Releases -->
+  <div class="section">
+    <div class="section-title">Release Cadence</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Releases per month &amp; avg days between releases</h3>
+        <div class="chart-wrap"><canvas id="chart-releases" height="220"></canvas></div>
+        <div class="no-data" id="nd-releases">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Release size (items in release notes per month)</h3>
+        <div class="chart-wrap"><canvas id="chart-release-size" height="220"></canvas></div>
+        <div class="no-data" id="nd-release-size">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Production Health -->
+  <div class="section">
+    <div class="section-title">Production Health</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Incidents &amp; tickets per month</h3>
+        <div class="chart-wrap"><canvas id="chart-incidents" height="220"></canvas></div>
+        <div class="no-data" id="nd-incidents">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Incident list</h3>
+        <div id="incident-table" style="font-size:12px;max-height:260px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time Allocation -->
+  <div class="section">
+    <div class="section-title">Time Allocation</div>
+    <div class="chart-grid cols-2" style="margin-bottom:16px">
+      <div class="chart-box">
+        <h3>Dev vs Non-Dev hours per month (team total)</h3>
+        <div class="chart-wrap"><canvas id="chart-devnondev" height="220"></canvas></div>
+        <div class="no-data" id="nd-devnondev">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Hours by task type per month</h3>
+        <div class="chart-wrap"><canvas id="chart-tasks" height="220"></canvas></div>
+        <div class="no-data" id="nd-tasks">No data for this period</div>
+      </div>
+    </div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Hours by tag (selected range total)</h3>
+        <div class="chart-wrap"><canvas id="chart-tags" height="220"></canvas></div>
+        <div class="no-data" id="nd-tags">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Hours by project (selected range total)</h3>
+        <div class="chart-wrap"><canvas id="chart-projects" height="220"></canvas></div>
+        <div class="no-data" id="nd-projects">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Breakdown -->
+  <div class="section">
+    <div class="section-title">Individual Breakdown</div>
+    <div class="chart-grid cols-2" style="margin-bottom:16px">
+      <div class="chart-box">
+        <h3>Hours per person per month</h3>
+        <div class="chart-wrap"><canvas id="chart-person-hours" height="220"></canvas></div>
+        <div class="no-data" id="nd-person-hours">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Dev % per person per month</h3>
+        <div class="chart-wrap"><canvas id="chart-devpct-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-devpct-person">No data for this period</div>
+      </div>
+    </div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Commits per person (selected range)</h3>
+        <div class="chart-wrap"><canvas id="chart-commits-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-commits-person">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Dev vs Non-Dev per person (selected range)</h3>
+        <div class="chart-wrap"><canvas id="chart-devnondev-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-devnondev-person">No data for this period</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Colours ────────────────────────────────────────────────────────────────────
+const CONTRIBUTOR_COLORS = [
+  '#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d',
+];
+const REPO_COLORS = [
+  '#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#6366f1',
+];
+const TASK_COLORS = [
+  '#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d',
+  '#94a3b8','#64748b','#475569','#334155',
+];
+const PERSON_COLORS = ['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed'];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function getMonthsInRange(n) {
+  const months = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
+  return months;
+}
+
+function labelMonth(ym) {
+  const [y, m] = ym.split('-');
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${names[parseInt(m) - 1]} ${y.slice(2)}`;
+}
+
+function sumOverMonths(obj, months) {
+  return months.reduce((acc, m) => acc + (obj[m] || 0), 0);
+}
+
+function toggleNoData(canvasId, ndId, hasData) {
+  document.getElementById(canvasId).style.display = hasData ? '' : 'none';
+  document.getElementById(ndId).style.display = hasData ? 'none' : '';
+}
+
+// Registry of Chart instances so we can destroy before re-creating
+const charts = {};
+function mkChart(id, config) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, config);
+}
+
+const baseOptions = (yLabel) => ({
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+  scales: {
+    x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+    y: { ticks: { font: { size: 11 } }, title: { display: !!yLabel, text: yLabel, font: { size: 11 } } },
+  },
+});
+
+// ── Embedded data (injected by scripts/build.js) ──────────────────────────────
+const G = __GITHUB_DATA__;
+const R = __RELEASES_DATA__;
+const T = __TIMESHEET_DATA__;
+const P = __ISSUES_DATA__;
+
+// ── Render everything for the selected month range ─────────────────────────────
+function render(rangeN) {
+  const months = getMonthsInRange(rangeN);
+  const labels = months.map(labelMonth);
+
+  updateCards(months);
+  renderCommitsByMonth(months, labels);
+  renderIssuesByMonth(months, labels);
+  renderReleases(months, labels);
+  renderReleaseSize(months, labels);
+  renderIncidents(months, labels);
+  renderIncidentTable();
+  renderDevNonDev(months, labels);
+  renderTasksByMonth(months, labels);
+  renderTags(months);
+  renderProjects(months);
+  renderPersonHours(months, labels);
+  renderDevPctPerson(months, labels);
+  renderCommitsPerson(months);
+  renderDevNonDevPerson(months);
+}
+
+// ── Summary cards ─────────────────────────────────────────────────────────────
+function updateCards(months) {
+  // Commits
+  let totalCommits = 0;
+  if (G) {
+    for (const repo of Object.values(G.repos)) {
+      totalCommits += sumOverMonths(repo.commitsByMonth || {}, months);
+    }
+  }
+  document.getElementById('card-commits').textContent = totalCommits.toLocaleString();
+
+  // Issues closed
+  let totalIssues = 0;
+  if (G) {
+    for (const repo of Object.values(G.repos)) {
+      totalIssues += sumOverMonths((repo.closedIssues || {}).byMonth || {}, months);
+    }
+  }
+  document.getElementById('card-issues').textContent = totalIssues.toLocaleString();
+
+  // Releases
+  let totalReleases = 0;
+  const gaps = [];
+  if (R) {
+    for (const m of months) {
+      const md = R.byMonth[m];
+      if (md) {
+        totalReleases += md.count;
+        if (md.avgDaysBetweenReleases != null) gaps.push(md.avgDaysBetweenReleases);
+      }
+    }
+  }
+  document.getElementById('card-releases').textContent = totalReleases;
+  const avgGap = gaps.length ? Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length) : '—';
+  document.getElementById('card-releases-sub').textContent = `avg ${avgGap} days between`;
+
+  // Dev hours
+  let devH = 0, totalH = 0;
+  if (T) {
+    for (const personMonths of Object.values(T.byPerson)) {
+      for (const m of months) {
+        if (personMonths[m]) {
+          devH += personMonths[m].dev;
+          totalH += personMonths[m].total;
+        }
+      }
+    }
+  }
+  document.getElementById('card-devhrs').textContent = Math.round(devH) + 'h';
+  const pct = totalH > 0 ? Math.round(devH / totalH * 100) : 0;
+  document.getElementById('card-devpct').textContent = `${pct}% of total`;
+
+  // Incidents
+  let totalInc = 0;
+  if (P) {
+    totalInc += sumOverMonths(P.incidents.byMonth, months);
+    totalInc += sumOverMonths(P.tickets.byMonth, months);
+  }
+  document.getElementById('card-incidents').textContent = totalInc;
+}
+
+// ── GitHub: commits per month stacked by contributor ──────────────────────────
+function renderCommitsByMonth(months, labels) {
+  if (!G) return;
+
+  // Aggregate commits per contributor per month across all repos
+  const byContrib = {};
+  for (const repo of Object.values(G.repos)) {
+    for (const c of repo.contributors) {
+      if (!byContrib[c.login]) byContrib[c.login] = {};
+      for (const m of months) {
+        byContrib[c.login][m] = (byContrib[c.login][m] || 0) + ((c.byMonth || {})[m] || 0);
+      }
+    }
+  }
+
+  // Sort contributors by total in range, top 7 + others
+  const sorted = Object.entries(byContrib)
+    .map(([l, mb]) => ({ login: l, total: sumOverMonths(mb, months), byMonth: mb }))
+    .sort((a, b) => b.total - a.total);
+
+  const top = sorted.slice(0, 7);
+  const others = sorted.slice(7);
+
+  const datasets = top.map((c, i) => ({
+    label: c.login,
+    data: months.map(m => c.byMonth[m] || 0),
+    backgroundColor: CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length],
+    stack: 'commits',
+  }));
+
+  if (others.length) {
+    datasets.push({
+      label: 'others',
+      data: months.map(m => others.reduce((s, c) => s + (c.byMonth[m] || 0), 0)),
+      backgroundColor: '#cbd5e1',
+      stack: 'commits',
+    });
+  }
+
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-commits-month', 'nd-commits-month', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-commits-month', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('commits'), plugins: { ...baseOptions().plugins },
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── GitHub: issues closed per month by repo ───────────────────────────────────
+function renderIssuesByMonth(months, labels) {
+  if (!G) return;
+
+  const repos = Object.keys(G.repos);
+  const datasets = repos
+    .map((repo, i) => ({
+      label: repo,
+      data: months.map(m => ((G.repos[repo].closedIssues || {}).byMonth || {})[m] || 0),
+      backgroundColor: REPO_COLORS[i % REPO_COLORS.length],
+      stack: 'issues',
+    }))
+    .filter(d => d.data.some(v => v > 0));
+
+  const hasData = datasets.length > 0;
+  toggleNoData('chart-issues-month', 'nd-issues-month', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-issues-month', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('issues closed'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Releases per month + avg days line ───────────────────────────────────────
+function renderReleases(months, labels) {
+  if (!R) return;
+  const counts = months.map(m => (R.byMonth[m] || {}).count || 0);
+  const gaps = months.map(m => (R.byMonth[m] || {}).avgDaysBetweenReleases ?? null);
+  const hasData = counts.some(v => v > 0);
+  toggleNoData('chart-releases', 'nd-releases', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-releases', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type: 'bar', label: 'Releases', data: counts, backgroundColor: '#10b981', yAxisID: 'y' },
+        { type: 'line', label: 'Avg days between', data: gaps, borderColor: '#f59e0b',
+          backgroundColor: 'transparent', pointRadius: 4, tension: 0.3, yAxisID: 'y2' },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+        y: { ticks: { font: { size: 11 } }, title: { display: true, text: 'count', font: { size: 11 } } },
+        y2: { position: 'right', ticks: { font: { size: 11 } },
+              title: { display: true, text: 'days', font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderReleaseSize(months, labels) {
+  if (!R) return;
+  const items = months.map(m => (R.byMonth[m] || {}).totalItems || 0);
+  const hasData = items.some(v => v > 0);
+  toggleNoData('chart-release-size', 'nd-release-size', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-release-size', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Release note items', data: items, backgroundColor: '#6366f1' }],
+    },
+    options: baseOptions('items'),
+  });
+}
+
+// ── Incidents & tickets per month ─────────────────────────────────────────────
+function renderIncidents(months, labels) {
+  if (!P) return;
+  const incData = months.map(m => P.incidents.byMonth[m] || 0);
+  const tickData = months.map(m => P.tickets.byMonth[m] || 0);
+  const hasData = incData.some(v=>v>0) || tickData.some(v=>v>0);
+  toggleNoData('chart-incidents', 'nd-incidents', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-incidents', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Incidents', data: incData, backgroundColor: '#ef4444', stack: 's' },
+        { label: 'Tickets', data: tickData, backgroundColor: '#f97316', stack: 's' },
+      ],
+    },
+    options: { ...baseOptions('count'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+function renderIncidentTable() {
+  if (!P) return;
+  const list = P.incidents.list;
+  if (!list.length) { document.getElementById('incident-table').innerHTML = '<p style="color:#94a3b8;padding:16px">No incidents recorded</p>'; return; }
+
+  const rows = list.map(inc => {
+    const date = inc.enteredDate ? inc.enteredDate.slice(0,10) : '?';
+    const dur = inc.durationMinutes != null ? `${inc.durationMinutes}m` : '?';
+    const status = inc.status || '';
+    return `<tr>
+      <td style="padding:4px 8px;white-space:nowrap">${date}</td>
+      <td style="padding:4px 8px">${inc.affectedComponents || ''}</td>
+      <td style="padding:4px 8px">${inc.impact || ''}</td>
+      <td style="padding:4px 8px;white-space:nowrap">${dur}</td>
+      <td style="padding:4px 8px;color:${status.startsWith('Restored') ? '#16a34a' : '#dc2626'}">${status.split('.')[0]}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('incident-table').innerHTML =
+    `<table style="width:100%;border-collapse:collapse">
+       <thead><tr style="background:#f8fafc;font-weight:600;color:#475569">
+         <th style="padding:6px 8px;text-align:left">Date</th>
+         <th style="padding:6px 8px;text-align:left">Component</th>
+         <th style="padding:6px 8px;text-align:left">Impact</th>
+         <th style="padding:6px 8px;text-align:left">Duration</th>
+         <th style="padding:6px 8px;text-align:left">Status</th>
+       </tr></thead>
+       <tbody>${rows}</tbody>
+     </table>`;
+}
+
+// ── Dev vs Non-Dev per month (team) ──────────────────────────────────────────
+function renderDevNonDev(months, labels) {
+  if (!T) return;
+  const dev = months.map(m => {
+    let s = 0;
+    for (const pm of Object.values(T.byPerson)) s += (pm[m] || {}).dev || 0;
+    return Math.round(s * 10) / 10;
+  });
+  const nonDev = months.map(m => {
+    let s = 0;
+    for (const pm of Object.values(T.byPerson)) s += (pm[m] || {}).nonDev || 0;
+    return Math.round(s * 10) / 10;
+  });
+  const hasData = dev.some(v=>v>0) || nonDev.some(v=>v>0);
+  toggleNoData('chart-devnondev', 'nd-devnondev', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devnondev', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Dev', data: dev, backgroundColor: '#2563eb', stack: 's' },
+        { label: 'Non-Dev', data: nonDev, backgroundColor: '#94a3b8', stack: 's' },
+      ],
+    },
+    options: { ...baseOptions('hours'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Hours by task per month ───────────────────────────────────────────────────
+function renderTasksByMonth(months, labels) {
+  if (!T) return;
+
+  // Pick top tasks by total hours in range
+  const taskTotals = Object.entries(T.byTask)
+    .map(([task, mb]) => ({ task, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  const top = taskTotals.slice(0, 8);
+  const others = taskTotals.slice(8);
+
+  const datasets = top.map(({ task }, i) => ({
+    label: task || '(untagged)',
+    data: months.map(m => Math.round(((T.byTask[task] || {})[m] || 0) * 10) / 10),
+    backgroundColor: TASK_COLORS[i % TASK_COLORS.length],
+    stack: 's',
+  }));
+
+  if (others.length) {
+    datasets.push({
+      label: 'others',
+      data: months.map(m => Math.round(others.reduce((s, {task}) => s + ((T.byTask[task] || {})[m] || 0), 0) * 10) / 10),
+      backgroundColor: '#cbd5e1',
+      stack: 's',
+    });
+  }
+
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-tasks', 'nd-tasks', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-tasks', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('hours'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Hours by tag (horizontal bar, range total) ────────────────────────────────
+function renderTags(months) {
+  if (!T) return;
+  const tags = Object.entries(T.byTag)
+    .map(([tag, mb]) => ({ tag, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  toggleNoData('chart-tags', 'nd-tags', tags.length > 0);
+  if (!tags.length) return;
+
+  mkChart('chart-tags', {
+    type: 'bar',
+    data: {
+      labels: tags.map(t => t.tag),
+      datasets: [{ label: 'Hours', data: tags.map(t => Math.round(t.total * 10) / 10),
+        backgroundColor: tags.map((_, i) => CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Hours by project (horizontal bar, range total) ────────────────────────────
+function renderProjects(months) {
+  if (!T) return;
+  const SKIP = new Set(['Leave', 'Public Holiday']);
+  const projs = Object.entries(T.byProject)
+    .filter(([p]) => !SKIP.has(p))
+    .map(([p, mb]) => ({ p, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  toggleNoData('chart-projects', 'nd-projects', projs.length > 0);
+  if (!projs.length) return;
+
+  mkChart('chart-projects', {
+    type: 'bar',
+    data: {
+      labels: projs.map(t => t.p),
+      datasets: [{ label: 'Hours', data: projs.map(t => Math.round(t.total * 10) / 10),
+        backgroundColor: projs.map((_, i) => REPO_COLORS[i % REPO_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Hours per person per month ────────────────────────────────────────────────
+function renderPersonHours(months, labels) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const datasets = people.map((p, i) => ({
+    label: p,
+    data: months.map(m => Math.round(((T.byPerson[p][m] || {}).total || 0) * 10) / 10),
+    backgroundColor: PERSON_COLORS[i % PERSON_COLORS.length],
+  }));
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-person-hours', 'nd-person-hours', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-person-hours', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: baseOptions('hours'),
+  });
+}
+
+// ── Dev% per person per month (line) ─────────────────────────────────────────
+function renderDevPctPerson(months, labels) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const datasets = people.map((p, i) => ({
+    label: p,
+    data: months.map(m => {
+      const md = T.byPerson[p][m];
+      if (!md || !md.total) return null;
+      return Math.round(md.dev / md.total * 1000) / 10;
+    }),
+    borderColor: PERSON_COLORS[i % PERSON_COLORS.length],
+    backgroundColor: 'transparent',
+    pointRadius: 4,
+    tension: 0.3,
+    spanGaps: true,
+  }));
+  const hasData = datasets.some(d => d.data.some(v => v != null));
+  toggleNoData('chart-devpct-person', 'nd-devpct-person', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devpct-person', {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      ...baseOptions('%'),
+      scales: {
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+        y: { min: 0, max: 100, ticks: { font: { size: 11 }, callback: v => v + '%' } },
+      },
+    },
+  });
+}
+
+// ── Commits per person (horizontal bar, range total) ─────────────────────────
+function renderCommitsPerson(months) {
+  if (!G) return;
+
+  const byPerson = {};
+  for (const repo of Object.values(G.repos)) {
+    for (const c of repo.contributors) {
+      const total = sumOverMonths(c.byMonth || {}, months);
+      byPerson[c.login] = (byPerson[c.login] || 0) + total;
+    }
+  }
+
+  const sorted = Object.entries(byPerson)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  toggleNoData('chart-commits-person', 'nd-commits-person', sorted.length > 0);
+  if (!sorted.length) return;
+
+  mkChart('chart-commits-person', {
+    type: 'bar',
+    data: {
+      labels: sorted.map(([l]) => l),
+      datasets: [{ label: 'Commits', data: sorted.map(([, v]) => v),
+        backgroundColor: sorted.map((_, i) => CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Dev vs Non-Dev per person (horizontal stacked bar, range total) ───────────
+function renderDevNonDevPerson(months) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const devTotals = people.map(p => Math.round(months.reduce((s, m) => s + ((T.byPerson[p][m] || {}).dev || 0), 0) * 10) / 10);
+  const nonDevTotals = people.map(p => Math.round(months.reduce((s, m) => s + ((T.byPerson[p][m] || {}).nonDev || 0), 0) * 10) / 10);
+
+  const hasData = devTotals.some(v=>v>0) || nonDevTotals.some(v=>v>0);
+  toggleNoData('chart-devnondev-person', 'nd-devnondev-person', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devnondev-person', {
+    type: 'bar',
+    data: {
+      labels: people,
+      datasets: [
+        { label: 'Dev', data: devTotals, backgroundColor: '#2563eb', stack: 's' },
+        { label: 'Non-Dev', data: nonDevTotals, backgroundColor: '#94a3b8', stack: 's' },
+      ],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 11 } } },
+        y: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+(function init() {
+  const d = new Date(G.generatedAt);
+  document.getElementById('data-date').textContent =
+    `Data as of ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}`;
+
+  const sel = document.getElementById('range-select');
+  sel.addEventListener('change', () => render(parseInt(sel.value)));
+  render(parseInt(sel.value));
+})();
+</script>
+</body>
+</html>

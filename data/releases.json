@@ -1,0 +1,1253 @@
+{
+  "generatedAt": "2026-03-31T10:23:34.597Z",
+  "totalReleases": 108,
+  "releases": [
+    {
+      "tagName": "v3.34.0",
+      "name": "avni-product-v3.34.0",
+      "createdAt": "2022-09-30T10:26:09Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.34.0",
+      "itemCount": 18,
+      "daysSincePrev": null
+    },
+    {
+      "tagName": "v3.35.0",
+      "name": "v3.35.0",
+      "createdAt": "2022-10-20T07:47:48Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.35.0",
+      "itemCount": 8,
+      "daysSincePrev": 20
+    },
+    {
+      "tagName": "v3.36.5",
+      "name": "v3.36.5",
+      "createdAt": "2023-01-09T10:39:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.36.5",
+      "itemCount": 20,
+      "daysSincePrev": 81
+    },
+    {
+      "tagName": "v3.37.11",
+      "name": "v3.37.11",
+      "createdAt": "2023-02-13T09:37:51Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.11",
+      "itemCount": 43,
+      "daysSincePrev": 35
+    },
+    {
+      "tagName": "v3.37.12",
+      "name": "v3.37.12",
+      "createdAt": "2023-02-20T12:43:30Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.12",
+      "itemCount": 5,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v3.37.15",
+      "name": "v3.37.15",
+      "createdAt": "2023-02-22T13:51:46Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.15",
+      "itemCount": 4,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v3.37.16",
+      "name": "v3.37.16",
+      "createdAt": "2023-03-02T10:52:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.16",
+      "itemCount": 5,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v3.38.0",
+      "name": "v3.38.0",
+      "createdAt": "2023-04-12T10:54:17Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.38.0",
+      "itemCount": 37,
+      "daysSincePrev": 41
+    },
+    {
+      "tagName": "v3.38.1",
+      "name": "v3.38.1",
+      "createdAt": "2023-04-21T12:27:24Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.38.1",
+      "itemCount": 11,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v3.39.1",
+      "name": "v3.39.1",
+      "createdAt": "2023-06-12T14:04:38Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.39.1",
+      "itemCount": 1,
+      "daysSincePrev": 52
+    },
+    {
+      "tagName": "v3.40.0",
+      "name": "v3.40.0",
+      "createdAt": "2023-07-07T06:51:59Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.40.0",
+      "itemCount": 36,
+      "daysSincePrev": 25
+    },
+    {
+      "tagName": "v4.0.0",
+      "name": "v4.0.0",
+      "createdAt": "2023-08-21T14:24:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v4.0.0",
+      "itemCount": 95,
+      "daysSincePrev": 45
+    },
+    {
+      "tagName": "v5.0.0",
+      "name": "v5.0.0",
+      "createdAt": "2023-10-05T09:48:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.0.0",
+      "itemCount": 16,
+      "daysSincePrev": 45
+    },
+    {
+      "tagName": "v5.0.1",
+      "name": "v5.0.1",
+      "createdAt": "2023-10-30T07:28:31Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.0.1",
+      "itemCount": 33,
+      "daysSincePrev": 25
+    },
+    {
+      "tagName": "v5.1.0",
+      "name": "v5.1.0",
+      "createdAt": "2023-11-02T03:05:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.0",
+      "itemCount": 46,
+      "daysSincePrev": 3
+    },
+    {
+      "tagName": "v5.1.1",
+      "name": "v5.1.1",
+      "createdAt": "2023-11-14T04:28:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.1",
+      "itemCount": 4,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v5.1.2",
+      "name": "v5.1.2",
+      "createdAt": "2023-11-30T04:41:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.2",
+      "itemCount": 3,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v5.1.3",
+      "name": "v5.1.3",
+      "createdAt": "2023-11-30T08:56:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.3",
+      "itemCount": 7,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v5.1.4",
+      "name": "v5.1.4",
+      "createdAt": "2023-12-14T08:50:56Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v6.0.0",
+      "name": "v6.0.0",
+      "createdAt": "2023-12-21T12:43:43Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.0.0",
+      "itemCount": 43,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v6.0.3",
+      "name": "",
+      "createdAt": "2023-12-26T11:27:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.0.3",
+      "itemCount": 3,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v6.1.0",
+      "name": "v6.1.0",
+      "createdAt": "2024-01-22T09:11:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.0",
+      "itemCount": 28,
+      "daysSincePrev": 27
+    },
+    {
+      "tagName": "v6.1.1",
+      "name": "v6.1.1",
+      "createdAt": "2024-01-25T08:39:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.1",
+      "itemCount": 0,
+      "daysSincePrev": 3
+    },
+    {
+      "tagName": "v6.1.2",
+      "name": "6.1.2 (Mobile App)",
+      "createdAt": "2024-01-30T11:24:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.2",
+      "itemCount": 0,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v6.1.4",
+      "name": "v6.1.4",
+      "createdAt": "2024-02-13T08:07:41Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "6.1.3",
+      "name": "6.1.3",
+      "createdAt": "2024-02-13T12:57:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/6.1.3",
+      "itemCount": 0,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "6.1.5",
+      "name": "6.1.5",
+      "createdAt": "2024-02-13T12:58:15Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/6.1.5",
+      "itemCount": 0,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.0.0",
+      "name": "v7.0.0",
+      "createdAt": "2024-02-29T09:42:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.0",
+      "itemCount": 21,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v7.0.2",
+      "name": "v7.0.2",
+      "createdAt": "2024-03-12T05:43:41Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.2",
+      "itemCount": 5,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v7.0.3",
+      "name": "v7.0.3",
+      "createdAt": "2024-03-12T09:31:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.3",
+      "itemCount": 5,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.0.4",
+      "name": "v7.0.4",
+      "createdAt": "2024-03-21T04:54:18Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.4",
+      "itemCount": 3,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v7.1.0",
+      "name": "v7.1.0",
+      "createdAt": "2024-03-21T05:00:58Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.1.0",
+      "itemCount": 1,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.2.0",
+      "name": "v7.2.0",
+      "createdAt": "2024-04-02T06:28:15Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.0",
+      "itemCount": 18,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v7.2.1",
+      "name": "v7.2.1",
+      "createdAt": "2024-04-08T10:10:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.1",
+      "itemCount": 3,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v7.2.2",
+      "name": "",
+      "createdAt": "2024-04-19T05:58:03Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.2",
+      "itemCount": 1,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v7.3.0",
+      "name": "v7.3.0",
+      "createdAt": "2024-05-01T06:34:06Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.3.0",
+      "itemCount": 20,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v6.1.6",
+      "name": "6.1.6",
+      "createdAt": "2024-05-06T06:55:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.6",
+      "itemCount": 1,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v8.0.0",
+      "name": "v8.0.0",
+      "createdAt": "2024-05-08T06:54:28Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.0",
+      "itemCount": 54,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v6.1.9",
+      "name": "",
+      "createdAt": "2024-05-09T13:42:16Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.9",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v8.0.1",
+      "name": "v8.0.1",
+      "createdAt": "2024-05-15T12:03:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.1",
+      "itemCount": 7,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v7.3.1",
+      "name": "v7.3.1",
+      "createdAt": "2024-05-16T13:45:10Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.3.1",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v8.0.2",
+      "name": "v8.0.2",
+      "createdAt": "2024-05-20T13:11:27Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.2",
+      "itemCount": 9,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v8.0.3",
+      "name": "v8.0.3",
+      "createdAt": "2024-05-22T04:55:34Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.3",
+      "itemCount": 3,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v8.1.0",
+      "name": "v8.1.0",
+      "createdAt": "2024-05-24T08:37:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.0",
+      "itemCount": 9,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v8.1.1",
+      "name": "v8.1.1",
+      "createdAt": "2024-05-28T11:27:58Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.1",
+      "itemCount": 3,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v8.1.3",
+      "name": "v8.1.3",
+      "createdAt": "2024-06-10T12:34:39Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.3",
+      "itemCount": 5,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v9.0.2",
+      "name": "v9.0.2",
+      "createdAt": "2024-06-27T15:01:39Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.0.2",
+      "itemCount": 55,
+      "daysSincePrev": 17
+    },
+    {
+      "tagName": "v9.1.0",
+      "name": "v9.1.0",
+      "createdAt": "2024-07-25T11:58:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.1.0",
+      "itemCount": 21,
+      "daysSincePrev": 28
+    },
+    {
+      "tagName": "v9.1.2",
+      "name": "v9.1.2",
+      "createdAt": "2024-07-30T07:54:56Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.1.2",
+      "itemCount": 4,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v9.2.0",
+      "name": "v9.2.0",
+      "createdAt": "2024-08-08T06:33:13Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.2.0",
+      "itemCount": 22,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v9.3.0",
+      "name": "v9.3.0",
+      "createdAt": "2024-08-20T09:47:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.0",
+      "itemCount": 4,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v9.3.2",
+      "name": "v9.3.2",
+      "createdAt": "2024-08-28T06:10:29Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.2",
+      "itemCount": 3,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v9.3.1",
+      "name": "v9.3.1",
+      "createdAt": "2024-08-29T04:59:14Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.1",
+      "itemCount": 3,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v9.4.0",
+      "name": "v9.4.0",
+      "createdAt": "2024-09-05T10:33:25Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.4.0",
+      "itemCount": 4,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v10.0.0",
+      "name": "v10.0.0",
+      "createdAt": "2024-09-23T09:15:24Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.0",
+      "itemCount": 41,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v10.0.hotfix1",
+      "name": "v10.0.hotfix1",
+      "createdAt": "2024-10-11T09:01:43Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.hotfix1",
+      "itemCount": 3,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v10.0.hotfix2",
+      "name": "v10.0.hotfix2",
+      "createdAt": "2024-10-15T06:46:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.hotfix2",
+      "itemCount": 5,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v10.0.1",
+      "name": "v10.0.1",
+      "createdAt": "2024-10-17T10:27:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.1",
+      "itemCount": 8,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v10.0.4",
+      "name": "v10.0.4",
+      "createdAt": "2024-10-22T12:18:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.4",
+      "itemCount": 9,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v10.1.0",
+      "name": "v10.1.0",
+      "createdAt": "2024-11-14T08:13:45Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.1.0",
+      "itemCount": 46,
+      "daysSincePrev": 23
+    },
+    {
+      "tagName": "v10.1.1",
+      "name": "v10.1.1",
+      "createdAt": "2024-12-03T06:26:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.1.1",
+      "itemCount": 12,
+      "daysSincePrev": 19
+    },
+    {
+      "tagName": "v10.2",
+      "name": "v10.2",
+      "createdAt": "2025-01-02T08:07:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.2",
+      "itemCount": 55,
+      "daysSincePrev": 30
+    },
+    {
+      "tagName": "v10.2.1",
+      "name": "v10.2.1",
+      "createdAt": "2025-01-28T07:07:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.2.1",
+      "itemCount": 4,
+      "daysSincePrev": 26
+    },
+    {
+      "tagName": "v11.0.0",
+      "name": "v11.0.0",
+      "createdAt": "2025-01-30T11:40:38Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v11.0.0",
+      "itemCount": 35,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v11.0.2",
+      "name": "v11.0.2",
+      "createdAt": "2025-02-10T06:32:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v11.0.2",
+      "itemCount": 6,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v12.0",
+      "name": "Release 12.0",
+      "createdAt": "2025-02-18T14:37:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.0",
+      "itemCount": 31,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v12.0.2",
+      "name": "v12.0.2",
+      "createdAt": "2025-03-18T09:34:36Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.0.2",
+      "itemCount": 22,
+      "daysSincePrev": 28
+    },
+    {
+      "tagName": "v12.1.0",
+      "name": "v12.1.0",
+      "createdAt": "2025-03-27T13:49:14Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.1.0",
+      "itemCount": 51,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v12.1.1",
+      "name": "v12.1.1",
+      "createdAt": "2025-04-03T11:19:47Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.1.1",
+      "itemCount": 4,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v12.2.0",
+      "name": "v12.2.0",
+      "createdAt": "2025-04-16T08:43:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.2.0",
+      "itemCount": 23,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v12.2.1",
+      "name": "v12.2.1",
+      "createdAt": "2025-05-01T10:32:26Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.2.1",
+      "itemCount": 9,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v13.0.0",
+      "name": "v13.0.0",
+      "createdAt": "2025-05-22T12:49:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.0",
+      "itemCount": 55,
+      "daysSincePrev": 21
+    },
+    {
+      "tagName": "v13.0.1",
+      "name": "v13.0.1",
+      "createdAt": "2025-05-26T06:16:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.1",
+      "itemCount": 3,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v13.0.2",
+      "name": "v13.0.2",
+      "createdAt": "2025-06-09T09:36:17Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.2",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v13.1.0",
+      "name": "v13.1.0",
+      "createdAt": "2025-06-09T10:11:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.0",
+      "itemCount": 31,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v13.1.2",
+      "name": "v13.1.2",
+      "createdAt": "2025-06-30T05:31:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.2",
+      "itemCount": 3,
+      "daysSincePrev": 21
+    },
+    {
+      "tagName": "v13.1.3",
+      "name": "v13.1.3",
+      "createdAt": "2025-06-30T09:51:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.3",
+      "itemCount": 3,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v14.0.0",
+      "name": "v14.0.0",
+      "createdAt": "2025-07-16T09:27:47Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.0",
+      "itemCount": 34,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v14.0.1",
+      "name": "v14.0.1",
+      "createdAt": "2025-07-22T11:40:07Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.1",
+      "itemCount": 2,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v14.0.2",
+      "name": "v14.0.2",
+      "createdAt": "2025-07-22T11:43:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.2",
+      "itemCount": 5,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v14.0.3",
+      "name": "v14.0.3",
+      "createdAt": "2025-07-23T12:36:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.3",
+      "itemCount": 2,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v14.1.0",
+      "name": "v14.1.0",
+      "createdAt": "2025-07-31T08:52:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.1.0",
+      "itemCount": 2,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v14.2.0",
+      "name": "v14.2.0",
+      "createdAt": "2025-08-06T06:16:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.0",
+      "itemCount": 9,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v14.2.1",
+      "name": "v14.2.1",
+      "createdAt": "2025-08-07T10:45:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.1",
+      "itemCount": 2,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v14.2.2",
+      "name": "v14.2.2",
+      "createdAt": "2025-08-20T04:33:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.2",
+      "itemCount": 2,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v14.3.0",
+      "name": "v14.3.0",
+      "createdAt": "2025-09-04T12:45:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.3.0",
+      "itemCount": 15,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v14.4.0",
+      "name": "v14.4.0",
+      "createdAt": "2025-09-15T10:37:49Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.4.0",
+      "itemCount": 6,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v14.5.0",
+      "name": "v14.5.0",
+      "createdAt": "2025-09-16T07:16:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.5.0",
+      "itemCount": 7,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.0.0",
+      "name": "v15.0.0",
+      "createdAt": "2025-09-29T07:49:07Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.0.0",
+      "itemCount": 26,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v15.1.0",
+      "name": "v15.1.0",
+      "createdAt": "2025-09-30T06:06:10Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.0",
+      "itemCount": 3,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.1.1",
+      "name": "v15.1.1",
+      "createdAt": "2025-10-06T05:01:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.1",
+      "itemCount": 3,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v15.1.2",
+      "name": "v15.1.2",
+      "createdAt": "2025-10-07T12:06:26Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.2",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.1.3",
+      "name": "v15.1.3",
+      "createdAt": "2025-10-09T10:13:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.3",
+      "itemCount": 5,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v15.1.4",
+      "name": "v15.1.4",
+      "createdAt": "2025-10-22T06:29:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v15.2.0",
+      "name": "v15.2.0",
+      "createdAt": "2025-11-06T05:11:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.2.0",
+      "itemCount": 3,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v15.3.0",
+      "name": "v15.3.0",
+      "createdAt": "2025-11-13T13:16:59Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.3.0",
+      "itemCount": 14,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v16.0.0",
+      "name": "v16.0.0",
+      "createdAt": "2025-11-25T06:46:29Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.0.0",
+      "itemCount": 18,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v16.0.1",
+      "name": "v16.0.1",
+      "createdAt": "2025-12-12T06:29:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.0.1",
+      "itemCount": 2,
+      "daysSincePrev": 17
+    },
+    {
+      "tagName": "v16.2.0",
+      "name": "v16.2.0",
+      "createdAt": "2025-12-23T08:01:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.2.0",
+      "itemCount": 14,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v16.3.0",
+      "name": "v16.3.0",
+      "createdAt": "2026-01-12T08:02:31Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.3.0",
+      "itemCount": 12,
+      "daysSincePrev": 20
+    },
+    {
+      "tagName": "v16.4.0",
+      "name": "v16.4.0",
+      "createdAt": "2026-01-13T10:24:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.4.0",
+      "itemCount": 9,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v16.4.1",
+      "name": "v16.4.1",
+      "createdAt": "2026-01-28T14:05:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.4.1",
+      "itemCount": 5,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v16.5.0",
+      "name": "v16.5.0",
+      "createdAt": "2026-02-11T12:01:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.5.0",
+      "itemCount": 27,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v16.6.0",
+      "name": "v16.6.0",
+      "createdAt": "2026-02-19T07:10:18Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.6.0",
+      "itemCount": 15,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v16.7.0",
+      "name": "v16.7.0",
+      "createdAt": "2026-03-09T07:08:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.7.0",
+      "itemCount": 19,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v16.8.0",
+      "name": "v16.8.0",
+      "createdAt": "2026-03-11T09:13:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.8.0",
+      "itemCount": 8,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v16.8.2",
+      "name": "v16.8.2",
+      "createdAt": "2026-03-16T05:54:45Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.8.2",
+      "itemCount": 5,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v16.9.0",
+      "name": "v16.9.0",
+      "createdAt": "2026-03-25T09:09:36Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.9.0",
+      "itemCount": 9,
+      "daysSincePrev": 9
+    }
+  ],
+  "byMonth": {
+    "2022-09": {
+      "count": 1,
+      "totalItems": 18,
+      "releases": [
+        "v3.34.0"
+      ],
+      "avgDaysBetweenReleases": null
+    },
+    "2022-10": {
+      "count": 1,
+      "totalItems": 8,
+      "releases": [
+        "v3.35.0"
+      ],
+      "avgDaysBetweenReleases": 20
+    },
+    "2023-01": {
+      "count": 1,
+      "totalItems": 20,
+      "releases": [
+        "v3.36.5"
+      ],
+      "avgDaysBetweenReleases": 81
+    },
+    "2023-02": {
+      "count": 3,
+      "totalItems": 52,
+      "releases": [
+        "v3.37.11",
+        "v3.37.12",
+        "v3.37.15"
+      ],
+      "avgDaysBetweenReleases": 15
+    },
+    "2023-03": {
+      "count": 1,
+      "totalItems": 5,
+      "releases": [
+        "v3.37.16"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2023-04": {
+      "count": 2,
+      "totalItems": 48,
+      "releases": [
+        "v3.38.0",
+        "v3.38.1"
+      ],
+      "avgDaysBetweenReleases": 25
+    },
+    "2023-06": {
+      "count": 1,
+      "totalItems": 1,
+      "releases": [
+        "v3.39.1"
+      ],
+      "avgDaysBetweenReleases": 52
+    },
+    "2023-07": {
+      "count": 1,
+      "totalItems": 36,
+      "releases": [
+        "v3.40.0"
+      ],
+      "avgDaysBetweenReleases": 25
+    },
+    "2023-08": {
+      "count": 1,
+      "totalItems": 95,
+      "releases": [
+        "v4.0.0"
+      ],
+      "avgDaysBetweenReleases": 45
+    },
+    "2023-10": {
+      "count": 2,
+      "totalItems": 49,
+      "releases": [
+        "v5.0.0",
+        "v5.0.1"
+      ],
+      "avgDaysBetweenReleases": 35
+    },
+    "2023-11": {
+      "count": 4,
+      "totalItems": 60,
+      "releases": [
+        "v5.1.0",
+        "v5.1.1",
+        "v5.1.2",
+        "v5.1.3"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2023-12": {
+      "count": 3,
+      "totalItems": 49,
+      "releases": [
+        "v5.1.4",
+        "v6.0.0",
+        "v6.0.3"
+      ],
+      "avgDaysBetweenReleases": 9
+    },
+    "2024-01": {
+      "count": 3,
+      "totalItems": 28,
+      "releases": [
+        "v6.1.0",
+        "v6.1.1",
+        "v6.1.2"
+      ],
+      "avgDaysBetweenReleases": 12
+    },
+    "2024-02": {
+      "count": 4,
+      "totalItems": 24,
+      "releases": [
+        "v6.1.4",
+        "6.1.3",
+        "6.1.5",
+        "v7.0.0"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2024-03": {
+      "count": 4,
+      "totalItems": 14,
+      "releases": [
+        "v7.0.2",
+        "v7.0.3",
+        "v7.0.4",
+        "v7.1.0"
+      ],
+      "avgDaysBetweenReleases": 5
+    },
+    "2024-04": {
+      "count": 3,
+      "totalItems": 22,
+      "releases": [
+        "v7.2.0",
+        "v7.2.1",
+        "v7.2.2"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2024-05": {
+      "count": 10,
+      "totalItems": 116,
+      "releases": [
+        "v7.3.0",
+        "v6.1.6",
+        "v8.0.0",
+        "v6.1.9",
+        "v8.0.1",
+        "v7.3.1",
+        "v8.0.2",
+        "v8.0.3",
+        "v8.1.0",
+        "v8.1.1"
+      ],
+      "avgDaysBetweenReleases": 4
+    },
+    "2024-06": {
+      "count": 2,
+      "totalItems": 60,
+      "releases": [
+        "v8.1.3",
+        "v9.0.2"
+      ],
+      "avgDaysBetweenReleases": 15
+    },
+    "2024-07": {
+      "count": 2,
+      "totalItems": 25,
+      "releases": [
+        "v9.1.0",
+        "v9.1.2"
+      ],
+      "avgDaysBetweenReleases": 17
+    },
+    "2024-08": {
+      "count": 4,
+      "totalItems": 32,
+      "releases": [
+        "v9.2.0",
+        "v9.3.0",
+        "v9.3.2",
+        "v9.3.1"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2024-09": {
+      "count": 2,
+      "totalItems": 45,
+      "releases": [
+        "v9.4.0",
+        "v10.0.0"
+      ],
+      "avgDaysBetweenReleases": 13
+    },
+    "2024-10": {
+      "count": 4,
+      "totalItems": 25,
+      "releases": [
+        "v10.0.hotfix1",
+        "v10.0.hotfix2",
+        "v10.0.1",
+        "v10.0.4"
+      ],
+      "avgDaysBetweenReleases": 7
+    },
+    "2024-11": {
+      "count": 1,
+      "totalItems": 46,
+      "releases": [
+        "v10.1.0"
+      ],
+      "avgDaysBetweenReleases": 23
+    },
+    "2024-12": {
+      "count": 1,
+      "totalItems": 12,
+      "releases": [
+        "v10.1.1"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-01": {
+      "count": 3,
+      "totalItems": 94,
+      "releases": [
+        "v10.2",
+        "v10.2.1",
+        "v11.0.0"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-02": {
+      "count": 2,
+      "totalItems": 37,
+      "releases": [
+        "v11.0.2",
+        "v12.0"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2025-03": {
+      "count": 2,
+      "totalItems": 73,
+      "releases": [
+        "v12.0.2",
+        "v12.1.0"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-04": {
+      "count": 2,
+      "totalItems": 27,
+      "releases": [
+        "v12.1.1",
+        "v12.2.0"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2025-05": {
+      "count": 3,
+      "totalItems": 67,
+      "releases": [
+        "v12.2.1",
+        "v13.0.0",
+        "v13.0.1"
+      ],
+      "avgDaysBetweenReleases": 13
+    },
+    "2025-06": {
+      "count": 4,
+      "totalItems": 40,
+      "releases": [
+        "v13.0.2",
+        "v13.1.0",
+        "v13.1.2",
+        "v13.1.3"
+      ],
+      "avgDaysBetweenReleases": 9
+    },
+    "2025-07": {
+      "count": 5,
+      "totalItems": 45,
+      "releases": [
+        "v14.0.0",
+        "v14.0.1",
+        "v14.0.2",
+        "v14.0.3",
+        "v14.1.0"
+      ],
+      "avgDaysBetweenReleases": 6
+    },
+    "2025-08": {
+      "count": 3,
+      "totalItems": 13,
+      "releases": [
+        "v14.2.0",
+        "v14.2.1",
+        "v14.2.2"
+      ],
+      "avgDaysBetweenReleases": 7
+    },
+    "2025-09": {
+      "count": 5,
+      "totalItems": 57,
+      "releases": [
+        "v14.3.0",
+        "v14.4.0",
+        "v14.5.0",
+        "v15.0.0",
+        "v15.1.0"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2025-10": {
+      "count": 4,
+      "totalItems": 16,
+      "releases": [
+        "v15.1.1",
+        "v15.1.2",
+        "v15.1.3",
+        "v15.1.4"
+      ],
+      "avgDaysBetweenReleases": 6
+    },
+    "2025-11": {
+      "count": 3,
+      "totalItems": 35,
+      "releases": [
+        "v15.2.0",
+        "v15.3.0",
+        "v16.0.0"
+      ],
+      "avgDaysBetweenReleases": 11
+    },
+    "2025-12": {
+      "count": 2,
+      "totalItems": 16,
+      "releases": [
+        "v16.0.1",
+        "v16.2.0"
+      ],
+      "avgDaysBetweenReleases": 14
+    },
+    "2026-01": {
+      "count": 3,
+      "totalItems": 26,
+      "releases": [
+        "v16.3.0",
+        "v16.4.0",
+        "v16.4.1"
+      ],
+      "avgDaysBetweenReleases": 12
+    },
+    "2026-02": {
+      "count": 2,
+      "totalItems": 42,
+      "releases": [
+        "v16.5.0",
+        "v16.6.0"
+      ],
+      "avgDaysBetweenReleases": 11
+    },
+    "2026-03": {
+      "count": 4,
+      "totalItems": 41,
+      "releases": [
+        "v16.7.0",
+        "v16.8.0",
+        "v16.8.2",
+        "v16.9.0"
+      ],
+      "avgDaysBetweenReleases": 9
+    }
+  }
+}

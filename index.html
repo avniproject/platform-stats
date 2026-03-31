@@ -1,0 +1,4503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avni Platform Stats</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: 14px;
+  }
+
+  header {
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  header h1 { font-size: 17px; font-weight: 600; letter-spacing: .3px; }
+  header .meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .range-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  .range-bar label { color: #94a3b8; }
+  .range-bar select {
+    background: #334155;
+    color: #f1f5f9;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  main { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── Cards ─────────────────────────────────────────── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .card .label { font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .6px; color: #64748b; margin-bottom: 6px; }
+  .card .value { font-size: 28px; font-weight: 700; color: #1e293b; line-height: 1; }
+  .card .sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+  .card.blue  .value { color: #2563eb; }
+  .card.green .value { color: #16a34a; }
+  .card.red   .value { color: #dc2626; }
+  .card.amber .value { color: #d97706; }
+  .card.purple .value { color: #7c3aed; }
+
+  /* ── Sections ──────────────────────────────────────── */
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: #475569;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .chart-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .chart-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 900px) {
+    .chart-grid.cols-2, .chart-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+
+  .chart-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .chart-box h3 {
+    font-size: 13px; font-weight: 600; color: #334155;
+    margin-bottom: 14px;
+  }
+  .chart-box .chart-wrap { position: relative; }
+  .no-data {
+    color: #94a3b8; font-size: 13px; text-align: center;
+    padding: 32px 0; display: none;
+  }
+
+  /* Individual section: person cards */
+  .person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .person-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .person-card h4 {
+    font-size: 13px; font-weight: 600; color: #334155;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .person-card .chart-wrap { position: relative; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Avni Platform Stats</h1>
+    <div class="meta" id="data-date">Loading...</div>
+  </div>
+  <div class="range-bar">
+    <label>Range:</label>
+    <select id="range-select">
+      <option value="3">Last 3 months</option>
+      <option value="6">Last 6 months</option>
+      <option value="12">Last 12 months</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- Summary cards -->
+  <div class="cards">
+    <div class="card blue">
+      <div class="label">Commits</div>
+      <div class="value" id="card-commits">—</div>
+      <div class="sub" id="card-commits-sub">in selected range</div>
+    </div>
+    <div class="card purple">
+      <div class="label">Issues Closed</div>
+      <div class="value" id="card-issues">—</div>
+      <div class="sub">GitHub issues (all repos)</div>
+    </div>
+    <div class="card green">
+      <div class="label">Releases</div>
+      <div class="value" id="card-releases">—</div>
+      <div class="sub" id="card-releases-sub">avg — days between</div>
+    </div>
+    <div class="card amber">
+      <div class="label">Dev Hours</div>
+      <div class="value" id="card-devhrs">—</div>
+      <div class="sub" id="card-devpct">—% of total</div>
+    </div>
+    <div class="card red">
+      <div class="label">Incidents</div>
+      <div class="value" id="card-incidents">—</div>
+      <div class="sub">production incidents</div>
+    </div>
+  </div>
+
+  <!-- GitHub Activity -->
+  <div class="section">
+    <div class="section-title">GitHub Activity</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Commits per month (by contributor)</h3>
+        <div class="chart-wrap"><canvas id="chart-commits-month" height="220"></canvas></div>
+        <div class="no-data" id="nd-commits-month">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Issues closed per month (by repo)</h3>
+        <div class="chart-wrap"><canvas id="chart-issues-month" height="220"></canvas></div>
+        <div class="no-data" id="nd-issues-month">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Releases -->
+  <div class="section">
+    <div class="section-title">Release Cadence</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Releases per month &amp; avg days between releases</h3>
+        <div class="chart-wrap"><canvas id="chart-releases" height="220"></canvas></div>
+        <div class="no-data" id="nd-releases">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Release size (items in release notes per month)</h3>
+        <div class="chart-wrap"><canvas id="chart-release-size" height="220"></canvas></div>
+        <div class="no-data" id="nd-release-size">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Production Health -->
+  <div class="section">
+    <div class="section-title">Production Health</div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Incidents &amp; tickets per month</h3>
+        <div class="chart-wrap"><canvas id="chart-incidents" height="220"></canvas></div>
+        <div class="no-data" id="nd-incidents">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Incident list</h3>
+        <div id="incident-table" style="font-size:12px;max-height:260px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time Allocation -->
+  <div class="section">
+    <div class="section-title">Time Allocation</div>
+    <div class="chart-grid cols-2" style="margin-bottom:16px">
+      <div class="chart-box">
+        <h3>Dev vs Non-Dev hours per month (team total)</h3>
+        <div class="chart-wrap"><canvas id="chart-devnondev" height="220"></canvas></div>
+        <div class="no-data" id="nd-devnondev">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Hours by task type per month</h3>
+        <div class="chart-wrap"><canvas id="chart-tasks" height="220"></canvas></div>
+        <div class="no-data" id="nd-tasks">No data for this period</div>
+      </div>
+    </div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Hours by tag (selected range total)</h3>
+        <div class="chart-wrap"><canvas id="chart-tags" height="220"></canvas></div>
+        <div class="no-data" id="nd-tags">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Hours by project (selected range total)</h3>
+        <div class="chart-wrap"><canvas id="chart-projects" height="220"></canvas></div>
+        <div class="no-data" id="nd-projects">No data for this period</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Breakdown -->
+  <div class="section">
+    <div class="section-title">Individual Breakdown</div>
+    <div class="chart-grid cols-2" style="margin-bottom:16px">
+      <div class="chart-box">
+        <h3>Hours per person per month</h3>
+        <div class="chart-wrap"><canvas id="chart-person-hours" height="220"></canvas></div>
+        <div class="no-data" id="nd-person-hours">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Dev % per person per month</h3>
+        <div class="chart-wrap"><canvas id="chart-devpct-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-devpct-person">No data for this period</div>
+      </div>
+    </div>
+    <div class="chart-grid cols-2">
+      <div class="chart-box">
+        <h3>Commits per person (selected range)</h3>
+        <div class="chart-wrap"><canvas id="chart-commits-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-commits-person">No data for this period</div>
+      </div>
+      <div class="chart-box">
+        <h3>Dev vs Non-Dev per person (selected range)</h3>
+        <div class="chart-wrap"><canvas id="chart-devnondev-person" height="220"></canvas></div>
+        <div class="no-data" id="nd-devnondev-person">No data for this period</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Colours ────────────────────────────────────────────────────────────────────
+const CONTRIBUTOR_COLORS = [
+  '#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d',
+];
+const REPO_COLORS = [
+  '#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#84cc16','#f97316','#6366f1',
+];
+const TASK_COLORS = [
+  '#2563eb','#16a34a','#d97706','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d',
+  '#94a3b8','#64748b','#475569','#334155',
+];
+const PERSON_COLORS = ['#2563eb','#16a34a','#d97706','#dc2626','#7c3aed'];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function getMonthsInRange(n) {
+  const months = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
+  return months;
+}
+
+function labelMonth(ym) {
+  const [y, m] = ym.split('-');
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${names[parseInt(m) - 1]} ${y.slice(2)}`;
+}
+
+function sumOverMonths(obj, months) {
+  return months.reduce((acc, m) => acc + (obj[m] || 0), 0);
+}
+
+function toggleNoData(canvasId, ndId, hasData) {
+  document.getElementById(canvasId).style.display = hasData ? '' : 'none';
+  document.getElementById(ndId).style.display = hasData ? 'none' : '';
+}
+
+// Registry of Chart instances so we can destroy before re-creating
+const charts = {};
+function mkChart(id, config) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, config);
+}
+
+const baseOptions = (yLabel) => ({
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+  scales: {
+    x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+    y: { ticks: { font: { size: 11 } }, title: { display: !!yLabel, text: yLabel, font: { size: 11 } } },
+  },
+});
+
+// ── Embedded data (injected by scripts/build.js) ──────────────────────────────
+const G = {
+  "generatedAt": "2026-03-31T12:28:13.550Z",
+  "since": "2025-03-31T12:22:25.441Z",
+  "repos": {
+    "avni-client": {
+      "contributors": [
+        {
+          "login": "ombhardwajj",
+          "commits": 116,
+          "byMonth": {
+            "2026-03": 6,
+            "2026-02": 16,
+            "2026-01": 30,
+            "2025-12": 26,
+            "2025-11": 3,
+            "2025-10": 15,
+            "2025-08": 5,
+            "2025-07": 1,
+            "2025-05": 9,
+            "2025-04": 5
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "vinayvenu",
+          "commits": 10,
+          "byMonth": {
+            "2026-03": 6,
+            "2025-11": 4
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 92,
+          "byMonth": {
+            "2026-03": 10,
+            "2026-02": 7,
+            "2026-01": 4,
+            "2025-12": 4,
+            "2025-11": 23,
+            "2025-10": 2,
+            "2025-09": 9,
+            "2025-08": 5,
+            "2025-07": 6,
+            "2025-06": 9,
+            "2025-05": 7,
+            "2025-04": 6
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "himeshr",
+          "commits": 241,
+          "byMonth": {
+            "2026-03": 11,
+            "2026-02": 28,
+            "2026-01": 22,
+            "2025-12": 9,
+            "2025-11": 12,
+            "2025-10": 75,
+            "2025-09": 22,
+            "2025-08": 1,
+            "2025-07": 20,
+            "2025-06": 10,
+            "2025-05": 24,
+            "2025-04": 7
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "mahalakshme",
+          "commits": 9,
+          "byMonth": {
+            "2025-09": 2,
+            "2025-08": 7
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "petmongrels",
+          "commits": 1,
+          "byMonth": {
+            "2025-05": 1
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 146,
+        "byMonth": {
+          "2026-03": 12,
+          "2026-02": 19,
+          "2026-01": 14,
+          "2025-12": 5,
+          "2025-11": 21,
+          "2025-10": 2,
+          "2025-09": 12,
+          "2025-08": 5,
+          "2025-07": 18,
+          "2025-06": 15,
+          "2025-05": 10,
+          "2025-04": 13
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 33,
+        "2026-02": 51,
+        "2026-01": 56,
+        "2025-12": 39,
+        "2025-11": 42,
+        "2025-10": 92,
+        "2025-08": 18,
+        "2025-07": 27,
+        "2025-05": 41,
+        "2025-04": 18,
+        "2025-09": 33,
+        "2025-06": 19
+      }
+    },
+    "avni-server": {
+      "contributors": [
+        {
+          "login": "himeshr",
+          "commits": 171,
+          "byMonth": {
+            "2026-03": 4,
+            "2026-02": 3,
+            "2026-01": 23,
+            "2025-12": 12,
+            "2025-11": 8,
+            "2025-09": 6,
+            "2025-07": 12,
+            "2025-06": 30,
+            "2025-05": 26,
+            "2025-04": 44,
+            "2025-03": 3
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "vinayvenu",
+          "commits": 7,
+          "byMonth": {
+            "2026-03": 1,
+            "2026-01": 1,
+            "2025-11": 1,
+            "2025-07": 1,
+            "2025-06": 3
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 136,
+          "byMonth": {
+            "2026-03": 10,
+            "2026-02": 10,
+            "2026-01": 3,
+            "2025-12": 3,
+            "2025-11": 16,
+            "2025-10": 12,
+            "2025-09": 5,
+            "2025-08": 2,
+            "2025-07": 15,
+            "2025-06": 11,
+            "2025-05": 16,
+            "2025-04": 33
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "ombhardwajj",
+          "commits": 85,
+          "byMonth": {
+            "2026-03": 14,
+            "2026-02": 8,
+            "2026-01": 19,
+            "2025-12": 5,
+            "2025-11": 7,
+            "2025-10": 9,
+            "2025-09": 1,
+            "2025-08": 3,
+            "2025-06": 3,
+            "2025-04": 16
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "petmongrels",
+          "commits": 86,
+          "byMonth": {
+            "2025-06": 9,
+            "2025-04": 37,
+            "2025-05": 39,
+            "2025-03": 1
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "vedfordev",
+          "commits": 2,
+          "byMonth": {
+            "2025-04": 2
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 75,
+        "byMonth": {
+          "2026-03": 8,
+          "2026-02": 6,
+          "2026-01": 4,
+          "2025-11": 5,
+          "2025-10": 2,
+          "2025-09": 6,
+          "2025-12": 1,
+          "2025-07": 5,
+          "2025-08": 1,
+          "2025-06": 6,
+          "2025-05": 13,
+          "2025-04": 18
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 29,
+        "2026-02": 21,
+        "2026-01": 46,
+        "2025-12": 20,
+        "2025-11": 32,
+        "2025-09": 12,
+        "2025-07": 28,
+        "2025-06": 56,
+        "2025-05": 81,
+        "2025-04": 132,
+        "2025-03": 4,
+        "2025-10": 21,
+        "2025-08": 5
+      }
+    },
+    "avni-webapp": {
+      "contributors": [
+        {
+          "login": "ombhardwajj",
+          "commits": 176,
+          "byMonth": {
+            "2026-03": 4,
+            "2026-02": 9,
+            "2026-01": 15,
+            "2025-12": 20,
+            "2025-11": 25,
+            "2025-10": 13,
+            "2025-09": 3,
+            "2025-08": 40,
+            "2025-07": 34,
+            "2025-06": 11,
+            "2025-05": 1,
+            "2025-04": 1
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 108,
+          "byMonth": {
+            "2026-03": 7,
+            "2026-02": 6,
+            "2026-01": 6,
+            "2025-12": 5,
+            "2025-11": 8,
+            "2025-10": 16,
+            "2025-09": 19,
+            "2025-08": 10,
+            "2025-06": 10,
+            "2025-07": 7,
+            "2025-05": 11,
+            "2025-04": 3
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "himeshr",
+          "commits": 206,
+          "byMonth": {
+            "2026-02": 1,
+            "2026-01": 2,
+            "2025-12": 53,
+            "2025-11": 18,
+            "2025-10": 3,
+            "2025-09": 30,
+            "2025-08": 31,
+            "2025-07": 17,
+            "2025-06": 12,
+            "2025-05": 6,
+            "2025-04": 33
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "vinayvenu",
+          "commits": 11,
+          "byMonth": {
+            "2025-11": 4,
+            "2025-08": 4,
+            "2025-07": 3
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "petmongrels",
+          "commits": 37,
+          "byMonth": {
+            "2025-06": 6,
+            "2025-05": 20,
+            "2025-04": 11
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 154,
+        "byMonth": {
+          "2026-03": 13,
+          "2026-02": 13,
+          "2026-01": 10,
+          "2025-12": 9,
+          "2025-11": 22,
+          "2025-10": 15,
+          "2025-09": 20,
+          "2025-08": 7,
+          "2025-07": 10,
+          "2025-06": 6,
+          "2025-05": 15,
+          "2025-04": 14
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 11,
+        "2026-02": 16,
+        "2026-01": 23,
+        "2025-12": 78,
+        "2025-11": 55,
+        "2025-10": 32,
+        "2025-09": 52,
+        "2025-08": 85,
+        "2025-07": 61,
+        "2025-06": 39,
+        "2025-05": 38,
+        "2025-04": 48
+      }
+    },
+    "avni-infra": {
+      "contributors": [
+        {
+          "login": "himeshr",
+          "commits": 20,
+          "byMonth": {
+            "2026-03": 4,
+            "2026-02": 1,
+            "2026-01": 2,
+            "2025-12": 5,
+            "2025-11": 3,
+            "2025-05": 5
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 14,
+          "byMonth": {
+            "2026-03": 2,
+            "2025-11": 2,
+            "2025-09": 1,
+            "2025-08": 4,
+            "2025-07": 2,
+            "2025-06": 2,
+            "2025-04": 1
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "ombhardwajj",
+          "commits": 24,
+          "byMonth": {
+            "2026-02": 8,
+            "2026-01": 3,
+            "2025-11": 1,
+            "2025-10": 3,
+            "2025-08": 8,
+            "2025-06": 1
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "mahalakshme",
+          "commits": 3,
+          "byMonth": {
+            "2025-07": 1,
+            "2025-06": 2
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "petmongrels",
+          "commits": 2,
+          "byMonth": {
+            "2025-05": 2
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 19,
+        "byMonth": {
+          "2026-03": 7,
+          "2026-02": 3,
+          "2026-01": 1,
+          "2025-11": 4,
+          "2025-09": 1,
+          "2025-07": 2,
+          "2025-05": 1
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 6,
+        "2026-02": 9,
+        "2026-01": 5,
+        "2025-12": 5,
+        "2025-11": 6,
+        "2025-05": 7,
+        "2025-09": 1,
+        "2025-08": 12,
+        "2025-07": 3,
+        "2025-06": 5,
+        "2025-04": 1,
+        "2025-10": 3
+      }
+    },
+    "integration-service": {
+      "contributors": [
+        {
+          "login": "nupoorkhandelwal",
+          "commits": 7,
+          "additions": 1025,
+          "deletions": 110,
+          "byMonth": {
+            "2026-02": 3,
+            "2026-03": 4
+          }
+        },
+        {
+          "login": "mahalakshme",
+          "commits": 6,
+          "additions": 83,
+          "deletions": 21,
+          "byMonth": {
+            "2025-09": 2,
+            "2025-11": 4
+          }
+        },
+        {
+          "login": "ramakanthk711",
+          "commits": 10,
+          "additions": 99,
+          "deletions": 34,
+          "byMonth": {
+            "2025-05": 5,
+            "2025-06": 4,
+            "2025-07": 1
+          }
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 1,
+          "additions": 25,
+          "deletions": 0,
+          "byMonth": {
+            "2026-03": 1
+          }
+        },
+        {
+          "login": "petmongrels",
+          "commits": 2,
+          "additions": 68,
+          "deletions": 18,
+          "byMonth": {
+            "2025-04": 1,
+            "2025-05": 1
+          }
+        },
+        {
+          "login": "himeshr",
+          "commits": 6,
+          "additions": 277,
+          "deletions": 45,
+          "byMonth": {
+            "2025-04": 1,
+            "2026-01": 5
+          }
+        }
+      ],
+      "closedIssues": {
+        "total": 2,
+        "byMonth": {
+          "2026-03": 1,
+          "2025-05": 1
+        }
+      },
+      "commitsByMonth": {
+        "2026-02": 3,
+        "2026-03": 5,
+        "2025-09": 2,
+        "2025-11": 4,
+        "2025-05": 6,
+        "2025-06": 4,
+        "2025-07": 1,
+        "2025-04": 2,
+        "2026-01": 5
+      }
+    },
+    "avni-etl": {
+      "contributors": [
+        {
+          "login": "ombhardwajj",
+          "commits": 17,
+          "byMonth": {
+            "2026-03": 7,
+            "2026-02": 1,
+            "2025-09": 4,
+            "2025-08": 5
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 23,
+          "byMonth": {
+            "2026-03": 1,
+            "2025-11": 2,
+            "2025-10": 1,
+            "2025-09": 1,
+            "2025-08": 3,
+            "2025-07": 5,
+            "2025-06": 5,
+            "2025-05": 2,
+            "2025-04": 3
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "himeshr",
+          "commits": 80,
+          "byMonth": {
+            "2026-01": 3,
+            "2025-11": 22,
+            "2025-09": 4,
+            "2025-06": 20,
+            "2025-05": 12,
+            "2025-04": 19
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "vinayvenu",
+          "commits": 1,
+          "byMonth": {
+            "2025-09": 1
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "ramakanthk711",
+          "commits": 7,
+          "byMonth": {
+            "2025-05": 7
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "petmongrels",
+          "commits": 5,
+          "byMonth": {
+            "2025-05": 2,
+            "2025-04": 3
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 20,
+        "byMonth": {
+          "2026-03": 2,
+          "2026-02": 2,
+          "2025-12": 1,
+          "2025-11": 3,
+          "2025-10": 1,
+          "2025-09": 3,
+          "2025-07": 4,
+          "2025-05": 3,
+          "2025-04": 1
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 8,
+        "2026-02": 1,
+        "2025-09": 10,
+        "2025-08": 8,
+        "2025-11": 24,
+        "2025-10": 1,
+        "2025-07": 5,
+        "2025-06": 25,
+        "2025-05": 23,
+        "2025-04": 25,
+        "2026-01": 3
+      }
+    },
+    "avni-models": {
+      "contributors": [
+        {
+          "login": "1t5j0y",
+          "commits": 28,
+          "byMonth": {
+            "2026-03": 2,
+            "2025-11": 17,
+            "2025-07": 1,
+            "2025-06": 4,
+            "2025-05": 4
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "himeshr",
+          "commits": 60,
+          "byMonth": {
+            "2026-01": 2,
+            "2025-11": 2,
+            "2025-10": 32,
+            "2025-09": 5,
+            "2025-07": 9,
+            "2025-06": 2,
+            "2025-05": 8
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "ombhardwajj",
+          "commits": 19,
+          "byMonth": {
+            "2026-01": 5,
+            "2025-12": 3,
+            "2025-11": 2,
+            "2025-10": 6,
+            "2025-08": 2,
+            "2025-07": 1
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 2,
+        "byMonth": {
+          "2025-11": 1,
+          "2025-05": 1
+        }
+      },
+      "commitsByMonth": {
+        "2026-03": 2,
+        "2025-11": 21,
+        "2025-07": 11,
+        "2025-06": 6,
+        "2025-05": 12,
+        "2026-01": 7,
+        "2025-10": 38,
+        "2025-09": 5,
+        "2025-12": 3,
+        "2025-08": 2
+      }
+    },
+    "avni-ai": {
+      "contributors": [
+        {
+          "login": "1t5j0y",
+          "commits": 5,
+          "additions": 63,
+          "deletions": 34,
+          "byMonth": {
+            "2025-08": 5
+          }
+        },
+        {
+          "login": "vinayvenu",
+          "commits": 8,
+          "additions": 7294,
+          "deletions": 5738,
+          "byMonth": {
+            "2025-08": 4,
+            "2025-09": 3,
+            "2025-10": 1
+          }
+        },
+        {
+          "login": "thanush12200",
+          "commits": 9,
+          "additions": 11742,
+          "deletions": 4443,
+          "byMonth": {
+            "2026-02": 2,
+            "2026-03": 7
+          }
+        },
+        {
+          "login": "himeshr",
+          "commits": 44,
+          "additions": 135623,
+          "deletions": 30436,
+          "byMonth": {
+            "2025-09": 6,
+            "2025-11": 19,
+            "2025-12": 2,
+            "2026-01": 4,
+            "2026-02": 1,
+            "2026-03": 12
+          }
+        },
+        {
+          "login": "ombhardwajj",
+          "commits": 87,
+          "additions": 58212,
+          "deletions": 34795,
+          "byMonth": {
+            "2025-08": 12,
+            "2025-09": 7,
+            "2025-10": 35,
+            "2025-11": 25,
+            "2025-12": 3,
+            "2026-01": 3,
+            "2026-02": 1,
+            "2026-03": 1
+          }
+        }
+      ],
+      "closedIssues": {
+        "total": 30,
+        "byMonth": {
+          "2026-03": 2,
+          "2026-02": 1,
+          "2026-01": 2,
+          "2025-12": 3,
+          "2025-10": 1,
+          "2025-11": 2,
+          "2025-09": 15,
+          "2025-08": 4
+        }
+      },
+      "commitsByMonth": {
+        "2025-08": 21,
+        "2025-09": 16,
+        "2025-10": 36,
+        "2026-02": 4,
+        "2026-03": 20,
+        "2025-11": 44,
+        "2025-12": 5,
+        "2026-01": 7
+      }
+    },
+    "avni-media": {
+      "contributors": [
+        {
+          "login": "himeshr",
+          "commits": 25,
+          "byMonth": {
+            "2026-02": 1,
+            "2025-09": 15,
+            "2025-06": 7,
+            "2025-05": 2
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "1t5j0y",
+          "commits": 2,
+          "byMonth": {
+            "2025-09": 2
+          },
+          "additions": null,
+          "deletions": null
+        },
+        {
+          "login": "ombhardwajj",
+          "commits": 8,
+          "byMonth": {
+            "2025-09": 8
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 0,
+        "byMonth": {}
+      },
+      "commitsByMonth": {
+        "2026-02": 1,
+        "2025-09": 25,
+        "2025-06": 7,
+        "2025-05": 2
+      }
+    },
+    "rules-config": {
+      "contributors": [
+        {
+          "login": "himeshr",
+          "commits": 5,
+          "byMonth": {
+            "2025-07": 5
+          },
+          "additions": null,
+          "deletions": null
+        }
+      ],
+      "closedIssues": {
+        "total": 0,
+        "byMonth": {}
+      },
+      "commitsByMonth": {
+        "2025-07": 5
+      }
+    }
+  }
+};
+const R = {
+  "generatedAt": "2026-03-31T10:23:34.597Z",
+  "totalReleases": 108,
+  "releases": [
+    {
+      "tagName": "v3.34.0",
+      "name": "avni-product-v3.34.0",
+      "createdAt": "2022-09-30T10:26:09Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.34.0",
+      "itemCount": 18,
+      "daysSincePrev": null
+    },
+    {
+      "tagName": "v3.35.0",
+      "name": "v3.35.0",
+      "createdAt": "2022-10-20T07:47:48Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.35.0",
+      "itemCount": 8,
+      "daysSincePrev": 20
+    },
+    {
+      "tagName": "v3.36.5",
+      "name": "v3.36.5",
+      "createdAt": "2023-01-09T10:39:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.36.5",
+      "itemCount": 20,
+      "daysSincePrev": 81
+    },
+    {
+      "tagName": "v3.37.11",
+      "name": "v3.37.11",
+      "createdAt": "2023-02-13T09:37:51Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.11",
+      "itemCount": 43,
+      "daysSincePrev": 35
+    },
+    {
+      "tagName": "v3.37.12",
+      "name": "v3.37.12",
+      "createdAt": "2023-02-20T12:43:30Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.12",
+      "itemCount": 5,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v3.37.15",
+      "name": "v3.37.15",
+      "createdAt": "2023-02-22T13:51:46Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.15",
+      "itemCount": 4,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v3.37.16",
+      "name": "v3.37.16",
+      "createdAt": "2023-03-02T10:52:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.37.16",
+      "itemCount": 5,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v3.38.0",
+      "name": "v3.38.0",
+      "createdAt": "2023-04-12T10:54:17Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.38.0",
+      "itemCount": 37,
+      "daysSincePrev": 41
+    },
+    {
+      "tagName": "v3.38.1",
+      "name": "v3.38.1",
+      "createdAt": "2023-04-21T12:27:24Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.38.1",
+      "itemCount": 11,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v3.39.1",
+      "name": "v3.39.1",
+      "createdAt": "2023-06-12T14:04:38Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.39.1",
+      "itemCount": 1,
+      "daysSincePrev": 52
+    },
+    {
+      "tagName": "v3.40.0",
+      "name": "v3.40.0",
+      "createdAt": "2023-07-07T06:51:59Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v3.40.0",
+      "itemCount": 36,
+      "daysSincePrev": 25
+    },
+    {
+      "tagName": "v4.0.0",
+      "name": "v4.0.0",
+      "createdAt": "2023-08-21T14:24:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v4.0.0",
+      "itemCount": 95,
+      "daysSincePrev": 45
+    },
+    {
+      "tagName": "v5.0.0",
+      "name": "v5.0.0",
+      "createdAt": "2023-10-05T09:48:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.0.0",
+      "itemCount": 16,
+      "daysSincePrev": 45
+    },
+    {
+      "tagName": "v5.0.1",
+      "name": "v5.0.1",
+      "createdAt": "2023-10-30T07:28:31Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.0.1",
+      "itemCount": 33,
+      "daysSincePrev": 25
+    },
+    {
+      "tagName": "v5.1.0",
+      "name": "v5.1.0",
+      "createdAt": "2023-11-02T03:05:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.0",
+      "itemCount": 46,
+      "daysSincePrev": 3
+    },
+    {
+      "tagName": "v5.1.1",
+      "name": "v5.1.1",
+      "createdAt": "2023-11-14T04:28:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.1",
+      "itemCount": 4,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v5.1.2",
+      "name": "v5.1.2",
+      "createdAt": "2023-11-30T04:41:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.2",
+      "itemCount": 3,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v5.1.3",
+      "name": "v5.1.3",
+      "createdAt": "2023-11-30T08:56:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.3",
+      "itemCount": 7,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v5.1.4",
+      "name": "v5.1.4",
+      "createdAt": "2023-12-14T08:50:56Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v5.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v6.0.0",
+      "name": "v6.0.0",
+      "createdAt": "2023-12-21T12:43:43Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.0.0",
+      "itemCount": 43,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v6.0.3",
+      "name": "",
+      "createdAt": "2023-12-26T11:27:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.0.3",
+      "itemCount": 3,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v6.1.0",
+      "name": "v6.1.0",
+      "createdAt": "2024-01-22T09:11:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.0",
+      "itemCount": 28,
+      "daysSincePrev": 27
+    },
+    {
+      "tagName": "v6.1.1",
+      "name": "v6.1.1",
+      "createdAt": "2024-01-25T08:39:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.1",
+      "itemCount": 0,
+      "daysSincePrev": 3
+    },
+    {
+      "tagName": "v6.1.2",
+      "name": "6.1.2 (Mobile App)",
+      "createdAt": "2024-01-30T11:24:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.2",
+      "itemCount": 0,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v6.1.4",
+      "name": "v6.1.4",
+      "createdAt": "2024-02-13T08:07:41Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "6.1.3",
+      "name": "6.1.3",
+      "createdAt": "2024-02-13T12:57:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/6.1.3",
+      "itemCount": 0,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "6.1.5",
+      "name": "6.1.5",
+      "createdAt": "2024-02-13T12:58:15Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/6.1.5",
+      "itemCount": 0,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.0.0",
+      "name": "v7.0.0",
+      "createdAt": "2024-02-29T09:42:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.0",
+      "itemCount": 21,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v7.0.2",
+      "name": "v7.0.2",
+      "createdAt": "2024-03-12T05:43:41Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.2",
+      "itemCount": 5,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v7.0.3",
+      "name": "v7.0.3",
+      "createdAt": "2024-03-12T09:31:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.3",
+      "itemCount": 5,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.0.4",
+      "name": "v7.0.4",
+      "createdAt": "2024-03-21T04:54:18Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.0.4",
+      "itemCount": 3,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v7.1.0",
+      "name": "v7.1.0",
+      "createdAt": "2024-03-21T05:00:58Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.1.0",
+      "itemCount": 1,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v7.2.0",
+      "name": "v7.2.0",
+      "createdAt": "2024-04-02T06:28:15Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.0",
+      "itemCount": 18,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v7.2.1",
+      "name": "v7.2.1",
+      "createdAt": "2024-04-08T10:10:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.1",
+      "itemCount": 3,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v7.2.2",
+      "name": "",
+      "createdAt": "2024-04-19T05:58:03Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.2.2",
+      "itemCount": 1,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v7.3.0",
+      "name": "v7.3.0",
+      "createdAt": "2024-05-01T06:34:06Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.3.0",
+      "itemCount": 20,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v6.1.6",
+      "name": "6.1.6",
+      "createdAt": "2024-05-06T06:55:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.6",
+      "itemCount": 1,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v8.0.0",
+      "name": "v8.0.0",
+      "createdAt": "2024-05-08T06:54:28Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.0",
+      "itemCount": 54,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v6.1.9",
+      "name": "",
+      "createdAt": "2024-05-09T13:42:16Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v6.1.9",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v8.0.1",
+      "name": "v8.0.1",
+      "createdAt": "2024-05-15T12:03:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.1",
+      "itemCount": 7,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v7.3.1",
+      "name": "v7.3.1",
+      "createdAt": "2024-05-16T13:45:10Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v7.3.1",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v8.0.2",
+      "name": "v8.0.2",
+      "createdAt": "2024-05-20T13:11:27Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.2",
+      "itemCount": 9,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v8.0.3",
+      "name": "v8.0.3",
+      "createdAt": "2024-05-22T04:55:34Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.0.3",
+      "itemCount": 3,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v8.1.0",
+      "name": "v8.1.0",
+      "createdAt": "2024-05-24T08:37:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.0",
+      "itemCount": 9,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v8.1.1",
+      "name": "v8.1.1",
+      "createdAt": "2024-05-28T11:27:58Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.1",
+      "itemCount": 3,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v8.1.3",
+      "name": "v8.1.3",
+      "createdAt": "2024-06-10T12:34:39Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v8.1.3",
+      "itemCount": 5,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v9.0.2",
+      "name": "v9.0.2",
+      "createdAt": "2024-06-27T15:01:39Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.0.2",
+      "itemCount": 55,
+      "daysSincePrev": 17
+    },
+    {
+      "tagName": "v9.1.0",
+      "name": "v9.1.0",
+      "createdAt": "2024-07-25T11:58:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.1.0",
+      "itemCount": 21,
+      "daysSincePrev": 28
+    },
+    {
+      "tagName": "v9.1.2",
+      "name": "v9.1.2",
+      "createdAt": "2024-07-30T07:54:56Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.1.2",
+      "itemCount": 4,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v9.2.0",
+      "name": "v9.2.0",
+      "createdAt": "2024-08-08T06:33:13Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.2.0",
+      "itemCount": 22,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v9.3.0",
+      "name": "v9.3.0",
+      "createdAt": "2024-08-20T09:47:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.0",
+      "itemCount": 4,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v9.3.2",
+      "name": "v9.3.2",
+      "createdAt": "2024-08-28T06:10:29Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.2",
+      "itemCount": 3,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v9.3.1",
+      "name": "v9.3.1",
+      "createdAt": "2024-08-29T04:59:14Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.3.1",
+      "itemCount": 3,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v9.4.0",
+      "name": "v9.4.0",
+      "createdAt": "2024-09-05T10:33:25Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v9.4.0",
+      "itemCount": 4,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v10.0.0",
+      "name": "v10.0.0",
+      "createdAt": "2024-09-23T09:15:24Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.0",
+      "itemCount": 41,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v10.0.hotfix1",
+      "name": "v10.0.hotfix1",
+      "createdAt": "2024-10-11T09:01:43Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.hotfix1",
+      "itemCount": 3,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v10.0.hotfix2",
+      "name": "v10.0.hotfix2",
+      "createdAt": "2024-10-15T06:46:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.hotfix2",
+      "itemCount": 5,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v10.0.1",
+      "name": "v10.0.1",
+      "createdAt": "2024-10-17T10:27:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.1",
+      "itemCount": 8,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v10.0.4",
+      "name": "v10.0.4",
+      "createdAt": "2024-10-22T12:18:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.0.4",
+      "itemCount": 9,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v10.1.0",
+      "name": "v10.1.0",
+      "createdAt": "2024-11-14T08:13:45Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.1.0",
+      "itemCount": 46,
+      "daysSincePrev": 23
+    },
+    {
+      "tagName": "v10.1.1",
+      "name": "v10.1.1",
+      "createdAt": "2024-12-03T06:26:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.1.1",
+      "itemCount": 12,
+      "daysSincePrev": 19
+    },
+    {
+      "tagName": "v10.2",
+      "name": "v10.2",
+      "createdAt": "2025-01-02T08:07:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.2",
+      "itemCount": 55,
+      "daysSincePrev": 30
+    },
+    {
+      "tagName": "v10.2.1",
+      "name": "v10.2.1",
+      "createdAt": "2025-01-28T07:07:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v10.2.1",
+      "itemCount": 4,
+      "daysSincePrev": 26
+    },
+    {
+      "tagName": "v11.0.0",
+      "name": "v11.0.0",
+      "createdAt": "2025-01-30T11:40:38Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v11.0.0",
+      "itemCount": 35,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v11.0.2",
+      "name": "v11.0.2",
+      "createdAt": "2025-02-10T06:32:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v11.0.2",
+      "itemCount": 6,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v12.0",
+      "name": "Release 12.0",
+      "createdAt": "2025-02-18T14:37:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.0",
+      "itemCount": 31,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v12.0.2",
+      "name": "v12.0.2",
+      "createdAt": "2025-03-18T09:34:36Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.0.2",
+      "itemCount": 22,
+      "daysSincePrev": 28
+    },
+    {
+      "tagName": "v12.1.0",
+      "name": "v12.1.0",
+      "createdAt": "2025-03-27T13:49:14Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.1.0",
+      "itemCount": 51,
+      "daysSincePrev": 9
+    },
+    {
+      "tagName": "v12.1.1",
+      "name": "v12.1.1",
+      "createdAt": "2025-04-03T11:19:47Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.1.1",
+      "itemCount": 4,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v12.2.0",
+      "name": "v12.2.0",
+      "createdAt": "2025-04-16T08:43:35Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.2.0",
+      "itemCount": 23,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v12.2.1",
+      "name": "v12.2.1",
+      "createdAt": "2025-05-01T10:32:26Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v12.2.1",
+      "itemCount": 9,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v13.0.0",
+      "name": "v13.0.0",
+      "createdAt": "2025-05-22T12:49:40Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.0",
+      "itemCount": 55,
+      "daysSincePrev": 21
+    },
+    {
+      "tagName": "v13.0.1",
+      "name": "v13.0.1",
+      "createdAt": "2025-05-26T06:16:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.1",
+      "itemCount": 3,
+      "daysSincePrev": 4
+    },
+    {
+      "tagName": "v13.0.2",
+      "name": "v13.0.2",
+      "createdAt": "2025-06-09T09:36:17Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.0.2",
+      "itemCount": 3,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v13.1.0",
+      "name": "v13.1.0",
+      "createdAt": "2025-06-09T10:11:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.0",
+      "itemCount": 31,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v13.1.2",
+      "name": "v13.1.2",
+      "createdAt": "2025-06-30T05:31:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.2",
+      "itemCount": 3,
+      "daysSincePrev": 21
+    },
+    {
+      "tagName": "v13.1.3",
+      "name": "v13.1.3",
+      "createdAt": "2025-06-30T09:51:04Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v13.1.3",
+      "itemCount": 3,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v14.0.0",
+      "name": "v14.0.0",
+      "createdAt": "2025-07-16T09:27:47Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.0",
+      "itemCount": 34,
+      "daysSincePrev": 16
+    },
+    {
+      "tagName": "v14.0.1",
+      "name": "v14.0.1",
+      "createdAt": "2025-07-22T11:40:07Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.1",
+      "itemCount": 2,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v14.0.2",
+      "name": "v14.0.2",
+      "createdAt": "2025-07-22T11:43:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.2",
+      "itemCount": 5,
+      "daysSincePrev": 0
+    },
+    {
+      "tagName": "v14.0.3",
+      "name": "v14.0.3",
+      "createdAt": "2025-07-23T12:36:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.0.3",
+      "itemCount": 2,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v14.1.0",
+      "name": "v14.1.0",
+      "createdAt": "2025-07-31T08:52:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.1.0",
+      "itemCount": 2,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v14.2.0",
+      "name": "v14.2.0",
+      "createdAt": "2025-08-06T06:16:02Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.0",
+      "itemCount": 9,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v14.2.1",
+      "name": "v14.2.1",
+      "createdAt": "2025-08-07T10:45:44Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.1",
+      "itemCount": 2,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v14.2.2",
+      "name": "v14.2.2",
+      "createdAt": "2025-08-20T04:33:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.2.2",
+      "itemCount": 2,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v14.3.0",
+      "name": "v14.3.0",
+      "createdAt": "2025-09-04T12:45:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.3.0",
+      "itemCount": 15,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v14.4.0",
+      "name": "v14.4.0",
+      "createdAt": "2025-09-15T10:37:49Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.4.0",
+      "itemCount": 6,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v14.5.0",
+      "name": "v14.5.0",
+      "createdAt": "2025-09-16T07:16:08Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v14.5.0",
+      "itemCount": 7,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.0.0",
+      "name": "v15.0.0",
+      "createdAt": "2025-09-29T07:49:07Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.0.0",
+      "itemCount": 26,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v15.1.0",
+      "name": "v15.1.0",
+      "createdAt": "2025-09-30T06:06:10Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.0",
+      "itemCount": 3,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.1.1",
+      "name": "v15.1.1",
+      "createdAt": "2025-10-06T05:01:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.1",
+      "itemCount": 3,
+      "daysSincePrev": 6
+    },
+    {
+      "tagName": "v15.1.2",
+      "name": "v15.1.2",
+      "createdAt": "2025-10-07T12:06:26Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.2",
+      "itemCount": 5,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v15.1.3",
+      "name": "v15.1.3",
+      "createdAt": "2025-10-09T10:13:42Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.3",
+      "itemCount": 5,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v15.1.4",
+      "name": "v15.1.4",
+      "createdAt": "2025-10-22T06:29:21Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.1.4",
+      "itemCount": 3,
+      "daysSincePrev": 13
+    },
+    {
+      "tagName": "v15.2.0",
+      "name": "v15.2.0",
+      "createdAt": "2025-11-06T05:11:23Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.2.0",
+      "itemCount": 3,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v15.3.0",
+      "name": "v15.3.0",
+      "createdAt": "2025-11-13T13:16:59Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v15.3.0",
+      "itemCount": 14,
+      "daysSincePrev": 7
+    },
+    {
+      "tagName": "v16.0.0",
+      "name": "v16.0.0",
+      "createdAt": "2025-11-25T06:46:29Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.0.0",
+      "itemCount": 18,
+      "daysSincePrev": 12
+    },
+    {
+      "tagName": "v16.0.1",
+      "name": "v16.0.1",
+      "createdAt": "2025-12-12T06:29:00Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.0.1",
+      "itemCount": 2,
+      "daysSincePrev": 17
+    },
+    {
+      "tagName": "v16.2.0",
+      "name": "v16.2.0",
+      "createdAt": "2025-12-23T08:01:37Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.2.0",
+      "itemCount": 14,
+      "daysSincePrev": 11
+    },
+    {
+      "tagName": "v16.3.0",
+      "name": "v16.3.0",
+      "createdAt": "2026-01-12T08:02:31Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.3.0",
+      "itemCount": 12,
+      "daysSincePrev": 20
+    },
+    {
+      "tagName": "v16.4.0",
+      "name": "v16.4.0",
+      "createdAt": "2026-01-13T10:24:33Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.4.0",
+      "itemCount": 9,
+      "daysSincePrev": 1
+    },
+    {
+      "tagName": "v16.4.1",
+      "name": "v16.4.1",
+      "createdAt": "2026-01-28T14:05:11Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.4.1",
+      "itemCount": 5,
+      "daysSincePrev": 15
+    },
+    {
+      "tagName": "v16.5.0",
+      "name": "v16.5.0",
+      "createdAt": "2026-02-11T12:01:54Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.5.0",
+      "itemCount": 27,
+      "daysSincePrev": 14
+    },
+    {
+      "tagName": "v16.6.0",
+      "name": "v16.6.0",
+      "createdAt": "2026-02-19T07:10:18Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.6.0",
+      "itemCount": 15,
+      "daysSincePrev": 8
+    },
+    {
+      "tagName": "v16.7.0",
+      "name": "v16.7.0",
+      "createdAt": "2026-03-09T07:08:55Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.7.0",
+      "itemCount": 19,
+      "daysSincePrev": 18
+    },
+    {
+      "tagName": "v16.8.0",
+      "name": "v16.8.0",
+      "createdAt": "2026-03-11T09:13:12Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.8.0",
+      "itemCount": 8,
+      "daysSincePrev": 2
+    },
+    {
+      "tagName": "v16.8.2",
+      "name": "v16.8.2",
+      "createdAt": "2026-03-16T05:54:45Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.8.2",
+      "itemCount": 5,
+      "daysSincePrev": 5
+    },
+    {
+      "tagName": "v16.9.0",
+      "name": "v16.9.0",
+      "createdAt": "2026-03-25T09:09:36Z",
+      "url": "https://github.com/avniproject/avni-product/releases/tag/v16.9.0",
+      "itemCount": 9,
+      "daysSincePrev": 9
+    }
+  ],
+  "byMonth": {
+    "2022-09": {
+      "count": 1,
+      "totalItems": 18,
+      "releases": [
+        "v3.34.0"
+      ],
+      "avgDaysBetweenReleases": null
+    },
+    "2022-10": {
+      "count": 1,
+      "totalItems": 8,
+      "releases": [
+        "v3.35.0"
+      ],
+      "avgDaysBetweenReleases": 20
+    },
+    "2023-01": {
+      "count": 1,
+      "totalItems": 20,
+      "releases": [
+        "v3.36.5"
+      ],
+      "avgDaysBetweenReleases": 81
+    },
+    "2023-02": {
+      "count": 3,
+      "totalItems": 52,
+      "releases": [
+        "v3.37.11",
+        "v3.37.12",
+        "v3.37.15"
+      ],
+      "avgDaysBetweenReleases": 15
+    },
+    "2023-03": {
+      "count": 1,
+      "totalItems": 5,
+      "releases": [
+        "v3.37.16"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2023-04": {
+      "count": 2,
+      "totalItems": 48,
+      "releases": [
+        "v3.38.0",
+        "v3.38.1"
+      ],
+      "avgDaysBetweenReleases": 25
+    },
+    "2023-06": {
+      "count": 1,
+      "totalItems": 1,
+      "releases": [
+        "v3.39.1"
+      ],
+      "avgDaysBetweenReleases": 52
+    },
+    "2023-07": {
+      "count": 1,
+      "totalItems": 36,
+      "releases": [
+        "v3.40.0"
+      ],
+      "avgDaysBetweenReleases": 25
+    },
+    "2023-08": {
+      "count": 1,
+      "totalItems": 95,
+      "releases": [
+        "v4.0.0"
+      ],
+      "avgDaysBetweenReleases": 45
+    },
+    "2023-10": {
+      "count": 2,
+      "totalItems": 49,
+      "releases": [
+        "v5.0.0",
+        "v5.0.1"
+      ],
+      "avgDaysBetweenReleases": 35
+    },
+    "2023-11": {
+      "count": 4,
+      "totalItems": 60,
+      "releases": [
+        "v5.1.0",
+        "v5.1.1",
+        "v5.1.2",
+        "v5.1.3"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2023-12": {
+      "count": 3,
+      "totalItems": 49,
+      "releases": [
+        "v5.1.4",
+        "v6.0.0",
+        "v6.0.3"
+      ],
+      "avgDaysBetweenReleases": 9
+    },
+    "2024-01": {
+      "count": 3,
+      "totalItems": 28,
+      "releases": [
+        "v6.1.0",
+        "v6.1.1",
+        "v6.1.2"
+      ],
+      "avgDaysBetweenReleases": 12
+    },
+    "2024-02": {
+      "count": 4,
+      "totalItems": 24,
+      "releases": [
+        "v6.1.4",
+        "6.1.3",
+        "6.1.5",
+        "v7.0.0"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2024-03": {
+      "count": 4,
+      "totalItems": 14,
+      "releases": [
+        "v7.0.2",
+        "v7.0.3",
+        "v7.0.4",
+        "v7.1.0"
+      ],
+      "avgDaysBetweenReleases": 5
+    },
+    "2024-04": {
+      "count": 3,
+      "totalItems": 22,
+      "releases": [
+        "v7.2.0",
+        "v7.2.1",
+        "v7.2.2"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2024-05": {
+      "count": 10,
+      "totalItems": 116,
+      "releases": [
+        "v7.3.0",
+        "v6.1.6",
+        "v8.0.0",
+        "v6.1.9",
+        "v8.0.1",
+        "v7.3.1",
+        "v8.0.2",
+        "v8.0.3",
+        "v8.1.0",
+        "v8.1.1"
+      ],
+      "avgDaysBetweenReleases": 4
+    },
+    "2024-06": {
+      "count": 2,
+      "totalItems": 60,
+      "releases": [
+        "v8.1.3",
+        "v9.0.2"
+      ],
+      "avgDaysBetweenReleases": 15
+    },
+    "2024-07": {
+      "count": 2,
+      "totalItems": 25,
+      "releases": [
+        "v9.1.0",
+        "v9.1.2"
+      ],
+      "avgDaysBetweenReleases": 17
+    },
+    "2024-08": {
+      "count": 4,
+      "totalItems": 32,
+      "releases": [
+        "v9.2.0",
+        "v9.3.0",
+        "v9.3.2",
+        "v9.3.1"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2024-09": {
+      "count": 2,
+      "totalItems": 45,
+      "releases": [
+        "v9.4.0",
+        "v10.0.0"
+      ],
+      "avgDaysBetweenReleases": 13
+    },
+    "2024-10": {
+      "count": 4,
+      "totalItems": 25,
+      "releases": [
+        "v10.0.hotfix1",
+        "v10.0.hotfix2",
+        "v10.0.1",
+        "v10.0.4"
+      ],
+      "avgDaysBetweenReleases": 7
+    },
+    "2024-11": {
+      "count": 1,
+      "totalItems": 46,
+      "releases": [
+        "v10.1.0"
+      ],
+      "avgDaysBetweenReleases": 23
+    },
+    "2024-12": {
+      "count": 1,
+      "totalItems": 12,
+      "releases": [
+        "v10.1.1"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-01": {
+      "count": 3,
+      "totalItems": 94,
+      "releases": [
+        "v10.2",
+        "v10.2.1",
+        "v11.0.0"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-02": {
+      "count": 2,
+      "totalItems": 37,
+      "releases": [
+        "v11.0.2",
+        "v12.0"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2025-03": {
+      "count": 2,
+      "totalItems": 73,
+      "releases": [
+        "v12.0.2",
+        "v12.1.0"
+      ],
+      "avgDaysBetweenReleases": 19
+    },
+    "2025-04": {
+      "count": 2,
+      "totalItems": 27,
+      "releases": [
+        "v12.1.1",
+        "v12.2.0"
+      ],
+      "avgDaysBetweenReleases": 10
+    },
+    "2025-05": {
+      "count": 3,
+      "totalItems": 67,
+      "releases": [
+        "v12.2.1",
+        "v13.0.0",
+        "v13.0.1"
+      ],
+      "avgDaysBetweenReleases": 13
+    },
+    "2025-06": {
+      "count": 4,
+      "totalItems": 40,
+      "releases": [
+        "v13.0.2",
+        "v13.1.0",
+        "v13.1.2",
+        "v13.1.3"
+      ],
+      "avgDaysBetweenReleases": 9
+    },
+    "2025-07": {
+      "count": 5,
+      "totalItems": 45,
+      "releases": [
+        "v14.0.0",
+        "v14.0.1",
+        "v14.0.2",
+        "v14.0.3",
+        "v14.1.0"
+      ],
+      "avgDaysBetweenReleases": 6
+    },
+    "2025-08": {
+      "count": 3,
+      "totalItems": 13,
+      "releases": [
+        "v14.2.0",
+        "v14.2.1",
+        "v14.2.2"
+      ],
+      "avgDaysBetweenReleases": 7
+    },
+    "2025-09": {
+      "count": 5,
+      "totalItems": 57,
+      "releases": [
+        "v14.3.0",
+        "v14.4.0",
+        "v14.5.0",
+        "v15.0.0",
+        "v15.1.0"
+      ],
+      "avgDaysBetweenReleases": 8
+    },
+    "2025-10": {
+      "count": 4,
+      "totalItems": 16,
+      "releases": [
+        "v15.1.1",
+        "v15.1.2",
+        "v15.1.3",
+        "v15.1.4"
+      ],
+      "avgDaysBetweenReleases": 6
+    },
+    "2025-11": {
+      "count": 3,
+      "totalItems": 35,
+      "releases": [
+        "v15.2.0",
+        "v15.3.0",
+        "v16.0.0"
+      ],
+      "avgDaysBetweenReleases": 11
+    },
+    "2025-12": {
+      "count": 2,
+      "totalItems": 16,
+      "releases": [
+        "v16.0.1",
+        "v16.2.0"
+      ],
+      "avgDaysBetweenReleases": 14
+    },
+    "2026-01": {
+      "count": 3,
+      "totalItems": 26,
+      "releases": [
+        "v16.3.0",
+        "v16.4.0",
+        "v16.4.1"
+      ],
+      "avgDaysBetweenReleases": 12
+    },
+    "2026-02": {
+      "count": 2,
+      "totalItems": 42,
+      "releases": [
+        "v16.5.0",
+        "v16.6.0"
+      ],
+      "avgDaysBetweenReleases": 11
+    },
+    "2026-03": {
+      "count": 4,
+      "totalItems": 41,
+      "releases": [
+        "v16.7.0",
+        "v16.8.0",
+        "v16.8.2",
+        "v16.9.0"
+      ],
+      "avgDaysBetweenReleases": 9
+    }
+  }
+};
+const T = {
+  "generatedAt": "2026-03-31T10:16:54.494Z",
+  "devTasks": [
+    "Development",
+    "Bugs",
+    "DevOps",
+    "AI stream",
+    "Upgrade/Migration",
+    "Minor enhancements",
+    "QA",
+    "Dev",
+    "App Dev",
+    "APP Dev",
+    "Deploy Release"
+  ],
+  "summary": {
+    "totalHours": 2009.7,
+    "devHours": 1077.3,
+    "nonDevHours": 932.4,
+    "devPercent": 53.6
+  },
+  "byPerson": {
+    "ombhardwaj": {
+      "2026-03": {
+        "total": 171.05,
+        "dev": 103.52,
+        "nonDev": 67.53
+      },
+      "2026-02": {
+        "total": 152.42,
+        "dev": 117.68,
+        "nonDev": 34.74
+      },
+      "2026-01": {
+        "total": 171.36,
+        "dev": 145.7,
+        "nonDev": 25.66
+      }
+    },
+    "Himesh R Lokhande": {
+      "2026-03": {
+        "total": 125.75,
+        "dev": 64.5,
+        "nonDev": 61.25
+      },
+      "2026-02": {
+        "total": 168.5,
+        "dev": 80,
+        "nonDev": 88.5
+      },
+      "2026-01": {
+        "total": 187.5,
+        "dev": 70.5,
+        "nonDev": 117
+      }
+    },
+    "Joy Abraham": {
+      "2026-03": {
+        "total": 164,
+        "dev": 141.83,
+        "nonDev": 22.17
+      },
+      "2026-02": {
+        "total": 152,
+        "dev": 137,
+        "nonDev": 15
+      },
+      "2026-01": {
+        "total": 115,
+        "dev": 91.75,
+        "nonDev": 23.25
+      }
+    },
+    "Achala Belokar": {
+      "2026-03": {
+        "total": 165.44,
+        "dev": 12.75,
+        "nonDev": 152.69
+      },
+      "2026-02": {
+        "total": 159.86,
+        "dev": 68.83,
+        "nonDev": 91.03
+      },
+      "2026-01": {
+        "total": 39.4,
+        "dev": 35.4,
+        "nonDev": 4
+      }
+    },
+    "Maha Lakshme S": {
+      "2026-03": {
+        "total": 11.33,
+        "dev": 2.5,
+        "nonDev": 8.83
+      },
+      "2026-02": {
+        "total": 52.01,
+        "dev": 0.34,
+        "nonDev": 51.67
+      },
+      "2026-01": {
+        "total": 174.08,
+        "dev": 5,
+        "nonDev": 169.08
+      }
+    }
+  },
+  "byProject": {
+    "Avni Platform": {
+      "2026-03": 372.56,
+      "2026-02": 432.55,
+      "2026-01": 466.35
+    },
+    "Avni Commons": {
+      "2026-03": 28.32,
+      "2026-02": 74.2,
+      "2026-01": 33.99
+    },
+    "PAD Support": {
+      "2026-03": 1
+    },
+    "Gubbachi Support": {
+      "2026-03": 11.58
+    },
+    "MLD MCH": {
+      "2026-03": 13.67
+    },
+    "Leave": {
+      "2026-03": 56,
+      "2026-02": 32,
+      "2026-01": 48
+    },
+    "Hosting / General Support": {
+      "2026-03": 51.27,
+      "2026-02": 60.5
+    },
+    "KhelMel": {
+      "2026-03": 13.75
+    },
+    "Durga India": {
+      "2026-03": 10
+    },
+    "Avni BD : Launchpad": {
+      "2026-03": 34.5,
+      "2026-02": 15.5,
+      "2026-01": 2
+    },
+    "RWB Dev": {
+      "2026-03": 10.5
+    },
+    "Avni Events": {
+      "2026-03": 5.5
+    },
+    "Avni Community/Partnerships": {
+      "2026-03": 1.75,
+      "2026-02": 9.75,
+      "2026-01": 11
+    },
+    "Avni Grant": {
+      "2026-03": 0.5,
+      "2026-02": 8
+    },
+    "JSS Support": {
+      "2026-03": 3
+    },
+    "Goonj Development": {
+      "2026-03": 8,
+      "2026-02": 0.51,
+      "2026-01": 13.67
+    },
+    "JSCS App": {
+      "2026-03": 3.67
+    },
+    "IPH SCD": {
+      "2026-03": 2
+    },
+    "SNCU New Dev": {
+      "2026-03": 2.75
+    },
+    "Cini Education": {
+      "2026-03": 1.75
+    },
+    "Animedh Charitable Trust DNH": {
+      "2026-03": 5.5,
+      "2026-02": 10.5
+    },
+    "myChi Support": {
+      "2026-02": 4
+    },
+    "JNPCT NCD": {
+      "2026-02": 2
+    },
+    "IPH CTRITH": {
+      "2026-02": 1
+    },
+    "Avni Bahmni Integration": {
+      "2026-02": 13,
+      "2026-01": 59
+    },
+    "Ekam": {
+      "2026-02": 8
+    },
+    "RWB L1 Support": {
+      "2026-02": 7.5
+    },
+    "JNPCT Changes": {
+      "2026-02": 2
+    },
+    "Impl on product work": {
+      "2026-02": 3.03
+    },
+    "Goonj 1.1 Support": {
+      "2026-02": 0.75,
+      "2026-01": 11.33
+    },
+    "Public Holiday": {
+      "2026-01": 32
+    },
+    "Avni Sales": {
+      "2026-01": 1
+    },
+    "CSJ": {
+      "2026-01": 9
+    }
+  },
+  "byTask": {
+    "Bugs": {
+      "2026-03": 86.11
+    },
+    "DevOps": {
+      "2026-03": 43.56,
+      "2026-02": 77.37,
+      "2026-01": 27.92
+    },
+    "Meetings (Standup, Retro, Feedback, Updates to Samanvay, All Hands)": {
+      "2026-03": 19.4,
+      "2026-02": 25.7,
+      "2026-01": 26.57
+    },
+    "Implementation support": {
+      "2026-03": 13.55,
+      "2026-02": 15,
+      "2026-01": 0.83
+    },
+    "Self Service": {
+      "2026-03": 1.75
+    },
+    "AI stream": {
+      "2026-03": 80.7
+    },
+    "Upgrade/Migration": {
+      "2026-03": 64.83
+    },
+    "Transition": {
+      "2026-03": 10.5
+    },
+    "Sales Support": {
+      "2026-03": 3,
+      "2026-01": 6.83
+    },
+    "Incidents on production": {
+      "2026-03": 18
+    },
+    "Freshdesk Support": {
+      "2026-03": 31.38,
+      "2026-02": 11.54,
+      "2026-01": 7.46
+    },
+    "Common Training & Orientation": {
+      "2026-03": 34.5,
+      "2026-02": 15.5
+    },
+    "Minor enhancements": {
+      "2026-03": 30.83
+    },
+    "QA": {
+      "2026-03": 12.18,
+      "2026-02": 54.5,
+      "2026-01": 35.65
+    },
+    "Campaigns": {
+      "2026-03": 5.5
+    },
+    "IIIT-H": {
+      "2026-03": 1.75,
+      "2026-02": 9.75,
+      "2026-01": 11
+    },
+    "Event": {
+      "2026-03": 0.5
+    },
+    "BA": {
+      "2026-03": 6,
+      "2026-02": 0.17,
+      "2026-01": 0.5
+    },
+    "Product analysis": {
+      "2026-03": 0.5
+    },
+    "Dev": {
+      "2026-03": 2,
+      "2026-02": 0.17,
+      "2026-01": 0.25
+    },
+    "APP Dev": {
+      "2026-03": 2.75
+    },
+    "App Solutioning": {
+      "2026-03": 1.17,
+      "2026-01": 9
+    },
+    "External Call with Client": {
+      "2026-03": 5.5
+    },
+    "Development": {
+      "2026-03": 2.14,
+      "2026-02": 257.31,
+      "2026-01": 284.53
+    },
+    "sprint/conf": {
+      "2026-03": 4,
+      "2026-02": 47
+    },
+    "App QA": {
+      "2026-02": 13
+    },
+    "Analysis": {
+      "2026-02": 22.5,
+      "2026-01": 154
+    },
+    "App Dev": {
+      "2026-02": 10.5
+    },
+    "Application": {
+      "2026-02": 8
+    },
+    "Deploy Release": {
+      "2026-02": 4
+    },
+    "Proposals/Contract": {
+      "2026-01": 1
+    },
+    "Mentoring": {
+      "2026-01": 2
+    },
+    "standup/other meetings(not done to fulfil tasks for which timecode is already there)": {
+      "2026-01": 4.38
+    },
+    "production issues": {
+      "2026-01": 12
+    }
+  },
+  "byTag": {
+    "Release": {
+      "2026-03": 1.77,
+      "2026-02": 19.5,
+      "2026-01": 44.58
+    },
+    "Bugs": {
+      "2026-02": 112.56,
+      "2026-01": 247.83
+    },
+    "Minor Enhancements": {
+      "2026-02": 66.03,
+      "2026-01": 21.63
+    },
+    "RWB Nudge Message": {
+      "2026-02": 27.45
+    },
+    "Mobile app upgrade": {
+      "2026-02": 44.5
+    },
+    "AI stream": {
+      "2026-02": 28.93,
+      "2026-01": 22.82
+    },
+    "Realm migration": {
+      "2026-02": 2
+    },
+    "RWB Avni integration": {
+      "2026-02": 3
+    },
+    "Location navigation": {
+      "2026-02": 4.24,
+      "2026-01": 48.29
+    },
+    "Analysis for estimates": {
+      "2026-01": 62.75
+    },
+    "Performance fix": {
+      "2026-01": 2.13
+    }
+  },
+  "byPersonProject": {
+    "ombhardwaj": {
+      "Avni Platform": {
+        "2026-03": 135.9,
+        "2026-02": 126.97,
+        "2026-01": 148.96
+      },
+      "Avni Commons": {
+        "2026-03": 11.15,
+        "2026-02": 9.45,
+        "2026-01": 6.4
+      },
+      "Leave": {
+        "2026-03": 24,
+        "2026-02": 16,
+        "2026-01": 8
+      },
+      "Public Holiday": {
+        "2026-01": 8
+      }
+    },
+    "Himesh R Lokhande": {
+      "Avni Commons": {
+        "2026-03": 7.5,
+        "2026-02": 18.75
+      },
+      "Avni Platform": {
+        "2026-03": 76.5,
+        "2026-02": 87.5,
+        "2026-01": 78.5
+      },
+      "Avni BD : Launchpad": {
+        "2026-03": 34.5,
+        "2026-02": 15.5,
+        "2026-01": 2
+      },
+      "Avni Events": {
+        "2026-03": 5.5
+      },
+      "Avni Community/Partnerships": {
+        "2026-03": 1.75,
+        "2026-02": 9.75,
+        "2026-01": 11
+      },
+      "Avni Bahmni Integration": {
+        "2026-02": 13,
+        "2026-01": 59
+      },
+      "Leave": {
+        "2026-02": 16,
+        "2026-01": 8
+      },
+      "Avni Grant": {
+        "2026-02": 8
+      },
+      "Public Holiday": {
+        "2026-01": 8
+      },
+      "Goonj Development": {
+        "2026-01": 12
+      },
+      "CSJ": {
+        "2026-01": 9
+      }
+    },
+    "Joy Abraham": {
+      "Avni Platform": {
+        "2026-03": 154.83,
+        "2026-02": 140.5,
+        "2026-01": 95.25
+      },
+      "Avni Commons": {
+        "2026-03": 9.17,
+        "2026-02": 11.5,
+        "2026-01": 3.75
+      },
+      "Public Holiday": {
+        "2026-01": 16
+      }
+    },
+    "Achala Belokar": {
+      "PAD Support": {
+        "2026-03": 1
+      },
+      "Gubbachi Support": {
+        "2026-03": 11.58
+      },
+      "MLD MCH": {
+        "2026-03": 13.67
+      },
+      "Leave": {
+        "2026-03": 32
+      },
+      "Hosting / General Support": {
+        "2026-03": 51.27,
+        "2026-02": 60.5
+      },
+      "KhelMel": {
+        "2026-03": 13.75
+      },
+      "Durga India": {
+        "2026-03": 10
+      },
+      "RWB Dev": {
+        "2026-03": 10
+      },
+      "Avni Platform": {
+        "2026-03": 3.5,
+        "2026-02": 60.58,
+        "2026-01": 39.4
+      },
+      "JSS Support": {
+        "2026-03": 3
+      },
+      "JSCS App": {
+        "2026-03": 3.67
+      },
+      "IPH SCD": {
+        "2026-03": 2
+      },
+      "SNCU New Dev": {
+        "2026-03": 2.75
+      },
+      "Cini Education": {
+        "2026-03": 1.75
+      },
+      "Animedh Charitable Trust DNH": {
+        "2026-03": 5.5,
+        "2026-02": 10.5
+      },
+      "myChi Support": {
+        "2026-02": 4
+      },
+      "JNPCT NCD": {
+        "2026-02": 2
+      },
+      "IPH CTRITH": {
+        "2026-02": 1
+      },
+      "Ekam": {
+        "2026-02": 8
+      },
+      "RWB L1 Support": {
+        "2026-02": 7.5
+      },
+      "JNPCT Changes": {
+        "2026-02": 2
+      },
+      "Impl on product work": {
+        "2026-02": 3.03
+      },
+      "Goonj 1.1 Support": {
+        "2026-02": 0.75
+      }
+    },
+    "Maha Lakshme S": {
+      "Avni Platform": {
+        "2026-03": 1.83,
+        "2026-02": 17,
+        "2026-01": 104.24
+      },
+      "Avni Commons": {
+        "2026-03": 0.5,
+        "2026-02": 34.5,
+        "2026-01": 23.84
+      },
+      "Avni Grant": {
+        "2026-03": 0.5
+      },
+      "Goonj Development": {
+        "2026-03": 8,
+        "2026-02": 0.51,
+        "2026-01": 1.67
+      },
+      "RWB Dev": {
+        "2026-03": 0.5
+      },
+      "Leave": {
+        "2026-01": 32
+      },
+      "Avni Sales": {
+        "2026-01": 1
+      },
+      "Goonj 1.1 Support": {
+        "2026-01": 11.33
+      }
+    }
+  }
+};
+const P = {
+  "generatedAt": "2026-03-31T12:42:34.047Z",
+  "tickets": {
+    "total": 72,
+    "byMonth": {
+      "2025-10": 13,
+      "2025-11": 12,
+      "2025-12": 8,
+      "2026-01": 14,
+      "2026-02": 8,
+      "2026-03": 17
+    },
+    "list": [
+      {
+        "id": "7042",
+        "subject": "Less data show in distribution report generated in avni",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-10-03T09:54:05.000Z",
+        "resolvedAt": "2025-10-08T10:26:15.000Z",
+        "tags": "ETL issue,product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7044",
+        "subject": "Error while moving a form element from one section to another - jscsuat_new",
+        "status": "Resolved",
+        "priority": "Medium",
+        "type": "Problem",
+        "createdAt": "2025-10-03T13:37:15.000Z",
+        "resolvedAt": "2026-03-02T07:48:36.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7048",
+        "subject": "Print report and card not working due to new ui update",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-10-06T12:28:05.000Z",
+        "resolvedAt": "2025-10-09T12:51:22.000Z",
+        "tags": "product_bug,15.1",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7056",
+        "subject": "Report not working due to concept name change",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-10-07T09:54:25.000Z",
+        "resolvedAt": "2025-10-07T11:34:36.000Z",
+        "tags": "user_mistake,canbemadeproductfeature",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7057",
+        "subject": "internal error is showing",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-10-08T04:29:39.000Z",
+        "resolvedAt": "2025-10-09T13:47:50.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7064",
+        "subject": "Encounter eligibility not working in web app",
+        "status": "Closed",
+        "priority": "Medium",
+        "type": "Question",
+        "createdAt": "2025-10-08T12:01:18.000Z",
+        "resolvedAt": "2025-10-14T10:36:02.000Z",
+        "tags": "User Knowledge,Product gap,canbemadeproductfeature",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7074",
+        "subject": "Web app profile pic issue",
+        "status": "Resolved",
+        "priority": "Medium",
+        "type": "Problem",
+        "createdAt": "2025-10-13T05:12:48.000Z",
+        "resolvedAt": "2025-10-27T04:13:57.000Z",
+        "tags": "product_bug,15.1",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7083",
+        "subject": "database is not getting updated after August 2025",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-10-15T07:07:22.000Z",
+        "resolvedAt": "2025-10-15T13:55:44.000Z",
+        "tags": "ETL issue,product_intervention",
+        "reportedBy": "Sharmishtha Patil"
+      },
+      {
+        "id": "7089",
+        "subject": "Field aren't getting automatically populated",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-10-15T12:08:33.000Z",
+        "resolvedAt": "2025-10-16T08:46:15.000Z",
+        "tags": "canbemadeproductfeature",
+        "reportedBy": "Pratiksha"
+      },
+      {
+        "id": "7090",
+        "subject": "Edit access",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-10-16T06:10:18.000Z",
+        "resolvedAt": "2025-10-16T11:38:43.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Vaishali Nigam"
+      },
+      {
+        "id": "7093",
+        "subject": "Adding additional columns in various forms",
+        "status": "Open",
+        "priority": "Medium",
+        "type": "Feature Request",
+        "createdAt": "2025-10-18T10:14:28.000Z",
+        "resolvedAt": null,
+        "tags": "product feature",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7095",
+        "subject": "Manipur not visible in search results",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2025-10-22T07:30:52.000Z",
+        "resolvedAt": "2025-10-22T09:11:32.000Z",
+        "tags": "canbemadeproductfeature,product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7126",
+        "subject": "Vaccination list not showing",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-10-31T12:35:41.000Z",
+        "resolvedAt": "2025-11-07T06:01:32.000Z",
+        "tags": "script,product_intervention,canbemadeproductfeature",
+        "reportedBy": "Henna Desai"
+      },
+      {
+        "id": "7138",
+        "subject": "not able to see uploaded files",
+        "status": "Open",
+        "priority": "Low",
+        "type": "Problem",
+        "createdAt": "2025-11-04T09:00:44.000Z",
+        "resolvedAt": null,
+        "tags": "product_bug",
+        "reportedBy": "Pooja Aggarwal"
+      },
+      {
+        "id": "7154",
+        "subject": "Filter and activity form opening is taking time.",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-11-10T04:32:13.000Z",
+        "resolvedAt": "2025-11-19T07:32:00.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7158",
+        "subject": "Count mismatch in QRT Scheduled and Backlog card",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Incident",
+        "createdAt": "2025-11-11T04:48:27.000Z",
+        "resolvedAt": "2025-11-14T07:03:43.000Z",
+        "tags": "product_intervention,15.3.0",
+        "reportedBy": "Ramesh Sahu"
+      },
+      {
+        "id": "7181",
+        "subject": "Dispatch id not showing in Avni",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-11-14T05:13:07.000Z",
+        "resolvedAt": "2025-11-17T09:03:12.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7192",
+        "subject": "Sync Error: “Cannot Read Property 'uuid' of Undefined”",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-11-18T08:42:27.000Z",
+        "resolvedAt": "2025-11-24T15:11:49.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Shubhangee"
+      },
+      {
+        "id": "7194",
+        "subject": "Error: Daughter relationship not accepted for female head of household",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-11-18T11:40:41.000Z",
+        "resolvedAt": "2025-11-20T08:37:07.000Z",
+        "tags": "User Knowledge,canbemadeproductfeature",
+        "reportedBy": "Shelter"
+      },
+      {
+        "id": "7195",
+        "subject": "PNC Visit interface in MCHW login",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-11-19T03:40:05.000Z",
+        "resolvedAt": "2026-01-15T05:49:38.000Z",
+        "tags": "16.2.1,product_bug,product_intervention",
+        "reportedBy": "Shubhangee"
+      },
+      {
+        "id": "7202",
+        "subject": "Need to be able to lock the form once editted and finalised by users",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Feature Request",
+        "createdAt": "2025-11-20T12:56:00.000Z",
+        "resolvedAt": "2025-12-24T15:27:30.000Z",
+        "tags": "Implementation change,script,product_intervention",
+        "reportedBy": "Simran Jha"
+      },
+      {
+        "id": "7213",
+        "subject": "Village assessment done report showing less data of Is Assessment Done yes mentioend",
+        "status": "Pending",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-11-24T06:47:52.000Z",
+        "resolvedAt": null,
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7224",
+        "subject": "Sync attribute for user not valid for update error is coming",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-11-26T04:43:45.000Z",
+        "resolvedAt": "2025-11-28T13:34:29.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7227",
+        "subject": "Glitch in Nala Kholikaran Forms",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-11-26T11:09:38.000Z",
+        "resolvedAt": "2025-11-27T07:00:31.000Z",
+        "tags": "Implementation change,canbemadeproductfeature,product_intervention",
+        "reportedBy": "Pratiksha"
+      },
+      {
+        "id": "7256",
+        "subject": "Sync attribute for user not valid for update error is coming",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-11-28T13:32:36.000Z",
+        "resolvedAt": "2025-12-01T11:26:47.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7261",
+        "subject": "Distribution code is not generating",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2025-12-01T04:50:38.000Z",
+        "resolvedAt": "2025-12-02T11:20:45.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7262",
+        "subject": "Not able to see complete vaccination list",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-01T06:40:24.000Z",
+        "resolvedAt": "2026-02-20T07:34:36.000Z",
+        "tags": "Implementation change,product_intervention",
+        "reportedBy": "Henna Desai"
+      },
+      {
+        "id": "7273",
+        "subject": "Errors in uploading - please assist",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-03T05:37:00.000Z",
+        "resolvedAt": "2025-12-08T13:37:48.000Z",
+        "tags": "product_bug",
+        "reportedBy": "Henna Desai"
+      },
+      {
+        "id": "7291",
+        "subject": "Problem in adding user",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-08T09:58:18.000Z",
+        "resolvedAt": "2025-12-24T05:57:06.000Z",
+        "tags": "16.2.0,product_bug",
+        "reportedBy": "Rajneesh Kumar"
+      },
+      {
+        "id": "7295",
+        "subject": "Metabase view issue",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-09T04:45:22.000Z",
+        "resolvedAt": "2025-12-17T07:17:58.000Z",
+        "tags": "canbemadeproductfeature",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7328",
+        "subject": "Form is not scheduled",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-18T06:22:30.000Z",
+        "resolvedAt": "2026-02-27T10:16:11.000Z",
+        "tags": "16.3.0,product_intervention,script,Script review",
+        "reportedBy": "Sukhdev Mahto"
+      },
+      {
+        "id": "7356",
+        "subject": "Unable to upload translation file to @jss",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-26T10:09:51.000Z",
+        "resolvedAt": "2025-12-30T13:24:18.000Z",
+        "tags": "canbemadeproductfeature,User Knowledge,product_bug",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7357",
+        "subject": "Next Growth Monitoring visit not scheduled",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2025-12-26T11:25:51.000Z",
+        "resolvedAt": "2026-01-09T07:10:14.000Z",
+        "tags": "Zombie,canbemadeproductfeature",
+        "reportedBy": "Ramesh Sahu"
+      },
+      {
+        "id": "7376",
+        "subject": "Data edit - MMU clinic encounter Visit (Symptom column) - @jscs",
+        "status": "Pending",
+        "priority": "Medium",
+        "type": "Implementation request",
+        "createdAt": "2026-01-02T10:46:50.000Z",
+        "resolvedAt": null,
+        "tags": "invoice_to_be_raised,product_intervention,script",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7398",
+        "subject": "Distribution report code no showing in avni",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-05T04:52:17.000Z",
+        "resolvedAt": "2026-01-12T11:48:46.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7433",
+        "subject": "Duplicate Distributions being created",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-01-07T05:58:43.000Z",
+        "resolvedAt": "2026-03-06T11:55:11.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7465",
+        "subject": "Sync attribute for user not valid for update error is coming",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-01-13T09:22:45.000Z",
+        "resolvedAt": "2026-01-20T05:56:06.000Z",
+        "tags": "product_intervention,canbemadeproductfeature",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7468",
+        "subject": "Sync failed error: \"Folder does not exist\"",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-01-13T12:15:30.000Z",
+        "resolvedAt": "2026-01-15T05:22:58.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Ramesh Sahu"
+      },
+      {
+        "id": "7475",
+        "subject": "In the yearly report the numbers of Doctor Visits are showing less",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-01-14T06:28:41.000Z",
+        "resolvedAt": "2026-01-20T06:01:36.000Z",
+        "tags": "product_intervention,User Knowledge",
+        "reportedBy": "Chandan Kumar Das"
+      },
+      {
+        "id": "7479",
+        "subject": "Photo view access",
+        "status": "Pending",
+        "priority": "High",
+        "type": "Question",
+        "createdAt": "2026-01-15T07:17:21.000Z",
+        "resolvedAt": null,
+        "tags": "Product gap,canbemadeproductfeature",
+        "reportedBy": "Vaishali Nigam"
+      },
+      {
+        "id": "7491",
+        "subject": "entering a number change automatically to other number",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-19T06:52:40.000Z",
+        "resolvedAt": "2026-01-29T06:16:44.000Z",
+        "tags": "product_intervention,16.4",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7493",
+        "subject": "Request to auto-populate last encounter date during form filling",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-20T04:58:24.000Z",
+        "resolvedAt": "2026-01-20T07:37:23.000Z",
+        "tags": "User Knowledge,canbemadeproductfeature",
+        "reportedBy": "Kannan JK"
+      },
+      {
+        "id": "7511",
+        "subject": "@jss - Phulwari Growth Monitoring visits not visible in metabase",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-24T09:14:45.000Z",
+        "resolvedAt": "2026-01-27T08:55:25.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7512",
+        "subject": "Move tables to ETL",
+        "status": "Open",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-01-25T11:19:15.000Z",
+        "resolvedAt": null,
+        "tags": "canbemadeproductfeature,product feature,ETL",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7513",
+        "subject": "user id details missing in metabase table - observation checklist @jss",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-25T11:26:19.000Z",
+        "resolvedAt": "2026-01-28T10:11:34.000Z",
+        "tags": "product_intervention,product_bug,ETL issue",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7515",
+        "subject": "the app crash issues for the organisation CFSD",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-01-27T07:07:18.000Z",
+        "resolvedAt": "2026-01-28T10:16:35.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Charan Kumar"
+      },
+      {
+        "id": "7522",
+        "subject": "Cannot see Nanhe Kadam tables on Metabase",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-01-30T11:03:26.000Z",
+        "resolvedAt": "2026-02-03T10:57:24.000Z",
+        "tags": "Implementation bug,canbemadeproductfeature",
+        "reportedBy": "Henna Desai"
+      },
+      {
+        "id": "7532",
+        "subject": "Missing fields in coded answer tables",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-02-04T06:58:03.000Z",
+        "resolvedAt": "2026-03-11T06:21:36.000Z",
+        "tags": "product_bug,ETL issue",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7536",
+        "subject": "data sync issue",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-02-06T11:46:14.000Z",
+        "resolvedAt": "2026-02-18T06:27:42.000Z",
+        "tags": "product_intervention,product_bug",
+        "reportedBy": "Henna Desai"
+      },
+      {
+        "id": "7539",
+        "subject": "Issues Bugs",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-02-10T11:42:52.000Z",
+        "resolvedAt": "2026-02-10T13:34:25.000Z",
+        "tags": "product_bug,product_intervention",
+        "reportedBy": "Krishna"
+      },
+      {
+        "id": "7545",
+        "subject": "Some code not showing in avni user account",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-02-11T10:12:03.000Z",
+        "resolvedAt": "2026-02-16T10:41:39.000Z",
+        "tags": "product_bug",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7559",
+        "subject": "the columns are mismatching in the longitudinal export",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-02-16T04:03:05.000Z",
+        "resolvedAt": "2026-02-19T04:47:05.000Z",
+        "tags": "product_bug,16.6,product_intervention",
+        "reportedBy": "Charan Kumar"
+      },
+      {
+        "id": "7560",
+        "subject": "Mismatch data while exporting data in Excel sheet",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-02-16T05:15:26.000Z",
+        "resolvedAt": "2026-02-19T04:47:18.000Z",
+        "tags": "16.6,product_bug,product_intervention",
+        "reportedBy": "Sampoorna project"
+      },
+      {
+        "id": "7567",
+        "subject": "Error on bundle download",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-02-17T07:50:00.000Z",
+        "resolvedAt": "2026-02-17T07:56:21.000Z",
+        "tags": "canbemadeproductfeature,product_bug",
+        "reportedBy": "Sri Lalitha"
+      },
+      {
+        "id": "7571",
+        "subject": "Requirement of all screening, folllow up data in single excel sheet",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Implementation request",
+        "createdAt": "2026-02-18T11:41:30.000Z",
+        "resolvedAt": "2026-03-09T10:23:50.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Sampoorna project"
+      },
+      {
+        "id": "7596",
+        "subject": "Device slowness issue",
+        "status": "Pending",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-02T05:34:46.000Z",
+        "resolvedAt": null,
+        "tags": "product_intervention,16.10",
+        "reportedBy": "Dr Dhiren Modi"
+      },
+      {
+        "id": "7608",
+        "subject": "Sync failure due to Association Error",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-03-03T10:47:07.000Z",
+        "resolvedAt": "2026-03-16T05:25:38.000Z",
+        "tags": "product_bug,product_intervention,16.8",
+        "reportedBy": "Ramesh Sahu"
+      },
+      {
+        "id": "7610",
+        "subject": "Activities multiselect",
+        "status": "Open",
+        "priority": "Medium",
+        "type": "Feature Request",
+        "createdAt": "2026-03-04T10:32:30.000Z",
+        "resolvedAt": null,
+        "tags": "product feature",
+        "reportedBy": "Suma A"
+      },
+      {
+        "id": "7614",
+        "subject": "Unable to Add Stakeholder in “Stakeholder Responsible” – Nala Kholikaran Web Console",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-03-04T13:48:58.000Z",
+        "resolvedAt": "2026-03-06T12:05:40.000Z",
+        "tags": "product_intervention,product_bug,Regression",
+        "reportedBy": "Tejaswini Shinde"
+      },
+      {
+        "id": "7620",
+        "subject": "Upload format fields and App mismatch",
+        "status": "Resolved",
+        "priority": "Medium",
+        "type": "Problem",
+        "createdAt": "2026-03-06T08:20:30.000Z",
+        "resolvedAt": "2026-03-11T07:51:14.000Z",
+        "tags": "product_bug,product_intervention",
+        "reportedBy": "Suma A"
+      },
+      {
+        "id": "7622",
+        "subject": "Right-Click Context Menu - Enable right-click functionality in reports section",
+        "status": "Open",
+        "priority": "High",
+        "type": "Feature Request",
+        "createdAt": "2026-03-06T08:37:44.000Z",
+        "resolvedAt": null,
+        "tags": "csj,web-app,Reports,platform,product_intervention",
+        "reportedBy": "Krishna"
+      },
+      {
+        "id": "7625",
+        "subject": "Investigate Back Button Freeze - Case/Claim form back button freezes during data entry",
+        "status": "Open",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-03-06T08:38:19.000Z",
+        "resolvedAt": null,
+        "tags": "platform,product_bug,product_intervention",
+        "reportedBy": "Krishna"
+      },
+      {
+        "id": "7629",
+        "subject": "Weird behaviour on clicking Previous/Back button of the device",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Incident",
+        "createdAt": "2026-03-06T08:38:24.000Z",
+        "resolvedAt": "2026-03-10T08:12:25.000Z",
+        "tags": "csj,avni-client,register-form,product_bug",
+        "reportedBy": "Krishna"
+      },
+      {
+        "id": "7636",
+        "subject": "Issue with web app",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-09T05:58:30.000Z",
+        "resolvedAt": "2026-03-09T10:53:21.000Z",
+        "tags": "product_intervention",
+        "reportedBy": "Vaishali Nigam"
+      },
+      {
+        "id": "7637",
+        "subject": "Unable to enrol in UAT",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-09T06:34:45.000Z",
+        "resolvedAt": "2026-03-09T11:44:51.000Z",
+        "tags": "canbemadeproductfeature,product_bug",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7647",
+        "subject": "Issue of UI hang in Android app @jscs",
+        "status": "Pending",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-11T07:25:23.000Z",
+        "resolvedAt": null,
+        "tags": "product_intervention,16.10",
+        "reportedBy": "Rahul Singh Pahrwa"
+      },
+      {
+        "id": "7651",
+        "subject": "Unable to Delete Farmer’s Daily Recordings on Avni Web Console",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-12T05:15:03.000Z",
+        "resolvedAt": "2026-03-13T05:25:53.000Z",
+        "tags": "User Knowledge,canbemadeproductfeature",
+        "reportedBy": "Tejaswini Shinde"
+      },
+      {
+        "id": "7656",
+        "subject": "Select All takes 20+ secs",
+        "status": "Pending",
+        "priority": "Medium",
+        "type": "Incident",
+        "createdAt": "2026-03-12T07:29:47.000Z",
+        "resolvedAt": null,
+        "tags": "product_intervention,16.9",
+        "reportedBy": "Suma A"
+      },
+      {
+        "id": "7702",
+        "subject": "regarding visit generation in one of the ids",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Problem",
+        "createdAt": "2026-03-20T04:40:13.000Z",
+        "resolvedAt": "2026-03-25T05:28:15.000Z",
+        "tags": "product_bug,product_intervention",
+        "reportedBy": "Dhruti Patel"
+      },
+      {
+        "id": "7715",
+        "subject": "Images not opening in avni",
+        "status": "Pending",
+        "priority": "High",
+        "type": "Question",
+        "createdAt": "2026-03-23T07:01:03.000Z",
+        "resolvedAt": null,
+        "tags": "product_intervention,16.11",
+        "reportedBy": "Singh Dinesh"
+      },
+      {
+        "id": "7717",
+        "subject": "Metabase",
+        "status": "Resolved",
+        "priority": "High",
+        "type": "Self service request",
+        "createdAt": "2026-03-23T11:06:00.000Z",
+        "resolvedAt": "2026-03-24T11:09:10.000Z",
+        "tags": "canbemadeproductfeature",
+        "reportedBy": "Nirati Katiyar"
+      },
+      {
+        "id": "7739",
+        "subject": "some error showing in avni",
+        "status": "Resolved",
+        "priority": "Urgent",
+        "type": "Problem",
+        "createdAt": "2026-03-30T07:50:29.000Z",
+        "resolvedAt": "2026-03-30T11:26:33.000Z",
+        "tags": "canbemadeproductfeature",
+        "reportedBy": "Singh Dinesh"
+      }
+    ]
+  },
+  "incidents": {
+    "total": 8,
+    "byMonth": {
+      "2025-12": 1,
+      "2026-01": 5,
+      "2026-02": 1,
+      "2026-03": 1
+    },
+    "list": [
+      {
+        "enteredDate": "2025-12-30T18:30:00.000Z",
+        "startDate": "2025-12-30T18:30:00.000Z",
+        "endDate": "2025-12-30T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Himesh",
+        "affectedComponents": "Metabase Reports",
+        "affectedUsers": "All users",
+        "impact": "Reports showing 502?",
+        "status": "Restored. Permanent fix pending",
+        "reportLink": "Incident Report - 2025-12-31 1pm"
+      },
+      {
+        "enteredDate": "2026-01-06T18:30:00.000Z",
+        "startDate": "2026-01-06T18:30:00.000Z",
+        "endDate": "2026-01-06T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Joy",
+        "affectedComponents": "Metabase Reports",
+        "affectedUsers": "All users",
+        "impact": "Slow response",
+        "status": "Restored. Permanent fix unknown",
+        "reportLink": "Incident Report - Metabase - 2026-01-07 1620"
+      },
+      {
+        "enteredDate": "2026-01-07T18:30:00.000Z",
+        "startDate": "2025-12-31T18:30:00.000Z",
+        "endDate": "2026-01-08T18:30:00.000Z",
+        "durationMinutes": 11520,
+        "reportedBy": "Himesh",
+        "affectedComponents": "Integration",
+        "affectedUsers": "Goonj",
+        "impact": "Double integration system",
+        "status": "Active",
+        "reportLink": "Incident Report - 2026-01-08 7pm"
+      },
+      {
+        "enteredDate": "2026-01-11T18:30:00.000Z",
+        "startDate": "2026-01-10T18:30:00.000Z",
+        "endDate": "2026-01-10T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Joy",
+        "affectedComponents": "Metabase Reports",
+        "affectedUsers": "All users",
+        "impact": "Metabase Unavailable",
+        "status": "Restored. Permanent fix unknown",
+        "reportLink": "Incident Report - 2026-01-11 0800 Metabase"
+      },
+      {
+        "enteredDate": "2026-01-11T18:30:00.000Z",
+        "startDate": "2026-01-10T18:30:00.000Z",
+        "endDate": "2026-01-10T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Joy",
+        "affectedComponents": "ETL",
+        "affectedUsers": "All",
+        "impact": "Delayed reports updation",
+        "status": "Restored. Permanent fix unknown",
+        "reportLink": "Incident Report - 2026-01-11 0900 ETL"
+      },
+      {
+        "enteredDate": "2026-01-22T18:30:00.000Z",
+        "startDate": "2026-01-22T18:30:00.000Z",
+        "endDate": "2026-01-22T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Dinesh-Goonj",
+        "affectedComponents": "Avni Media-Viewer",
+        "affectedUsers": "Goonj",
+        "impact": "Unauthorized on Avni-Media",
+        "status": "Restored. Permanent fix pending",
+        "reportLink": "Incident Report - 2026-01-08 7pm"
+      },
+      {
+        "enteredDate": "2026-02-21T18:30:00.000Z",
+        "startDate": "2026-02-21T18:30:00.000Z",
+        "endDate": "2026-02-21T18:30:00.000Z",
+        "durationMinutes": null,
+        "reportedBy": "Joy",
+        "affectedComponents": "ETL",
+        "affectedUsers": "All",
+        "impact": "Delayed reports updation",
+        "status": "Restored. Permanent fix unknown",
+        "reportLink": "Incident Report - 2026-02-22 1500 ETL"
+      },
+      {
+        "enteredDate": "2026-03-05T18:30:00.000Z",
+        "startDate": "2026-01-22T18:30:00.000Z",
+        "endDate": "2026-03-10T18:30:00.000Z",
+        "durationMinutes": 67680,
+        "reportedBy": "Om",
+        "affectedComponents": "Server, DB and Client",
+        "affectedUsers": "APF Odisha, Shelter\n(Most significant others\ndetailed in IR)",
+        "impact": "Association Error on client\nSync failing",
+        "status": "Restored. Permanently fixed",
+        "reportLink": "Incident Report - 2026-03-06 6pm"
+      }
+    ]
+  }
+};
+
+// ── Render everything for the selected month range ─────────────────────────────
+function render(rangeN) {
+  const months = getMonthsInRange(rangeN);
+  const labels = months.map(labelMonth);
+
+  updateCards(months);
+  renderCommitsByMonth(months, labels);
+  renderIssuesByMonth(months, labels);
+  renderReleases(months, labels);
+  renderReleaseSize(months, labels);
+  renderIncidents(months, labels);
+  renderIncidentTable();
+  renderDevNonDev(months, labels);
+  renderTasksByMonth(months, labels);
+  renderTags(months);
+  renderProjects(months);
+  renderPersonHours(months, labels);
+  renderDevPctPerson(months, labels);
+  renderCommitsPerson(months);
+  renderDevNonDevPerson(months);
+}
+
+// ── Summary cards ─────────────────────────────────────────────────────────────
+function updateCards(months) {
+  // Commits
+  let totalCommits = 0;
+  if (G) {
+    for (const repo of Object.values(G.repos)) {
+      totalCommits += sumOverMonths(repo.commitsByMonth || {}, months);
+    }
+  }
+  document.getElementById('card-commits').textContent = totalCommits.toLocaleString();
+
+  // Issues closed
+  let totalIssues = 0;
+  if (G) {
+    for (const repo of Object.values(G.repos)) {
+      totalIssues += sumOverMonths((repo.closedIssues || {}).byMonth || {}, months);
+    }
+  }
+  document.getElementById('card-issues').textContent = totalIssues.toLocaleString();
+
+  // Releases
+  let totalReleases = 0;
+  const gaps = [];
+  if (R) {
+    for (const m of months) {
+      const md = R.byMonth[m];
+      if (md) {
+        totalReleases += md.count;
+        if (md.avgDaysBetweenReleases != null) gaps.push(md.avgDaysBetweenReleases);
+      }
+    }
+  }
+  document.getElementById('card-releases').textContent = totalReleases;
+  const avgGap = gaps.length ? Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length) : '—';
+  document.getElementById('card-releases-sub').textContent = `avg ${avgGap} days between`;
+
+  // Dev hours
+  let devH = 0, totalH = 0;
+  if (T) {
+    for (const personMonths of Object.values(T.byPerson)) {
+      for (const m of months) {
+        if (personMonths[m]) {
+          devH += personMonths[m].dev;
+          totalH += personMonths[m].total;
+        }
+      }
+    }
+  }
+  document.getElementById('card-devhrs').textContent = Math.round(devH) + 'h';
+  const pct = totalH > 0 ? Math.round(devH / totalH * 100) : 0;
+  document.getElementById('card-devpct').textContent = `${pct}% of total`;
+
+  // Incidents
+  let totalInc = 0;
+  if (P) {
+    totalInc += sumOverMonths(P.incidents.byMonth, months);
+    totalInc += sumOverMonths(P.tickets.byMonth, months);
+  }
+  document.getElementById('card-incidents').textContent = totalInc;
+}
+
+// ── GitHub: commits per month stacked by contributor ──────────────────────────
+function renderCommitsByMonth(months, labels) {
+  if (!G) return;
+
+  // Aggregate commits per contributor per month across all repos
+  const byContrib = {};
+  for (const repo of Object.values(G.repos)) {
+    for (const c of repo.contributors) {
+      if (!byContrib[c.login]) byContrib[c.login] = {};
+      for (const m of months) {
+        byContrib[c.login][m] = (byContrib[c.login][m] || 0) + ((c.byMonth || {})[m] || 0);
+      }
+    }
+  }
+
+  // Sort contributors by total in range, top 7 + others
+  const sorted = Object.entries(byContrib)
+    .map(([l, mb]) => ({ login: l, total: sumOverMonths(mb, months), byMonth: mb }))
+    .sort((a, b) => b.total - a.total);
+
+  const top = sorted.slice(0, 7);
+  const others = sorted.slice(7);
+
+  const datasets = top.map((c, i) => ({
+    label: c.login,
+    data: months.map(m => c.byMonth[m] || 0),
+    backgroundColor: CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length],
+    stack: 'commits',
+  }));
+
+  if (others.length) {
+    datasets.push({
+      label: 'others',
+      data: months.map(m => others.reduce((s, c) => s + (c.byMonth[m] || 0), 0)),
+      backgroundColor: '#cbd5e1',
+      stack: 'commits',
+    });
+  }
+
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-commits-month', 'nd-commits-month', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-commits-month', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('commits'), plugins: { ...baseOptions().plugins },
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── GitHub: issues closed per month by repo ───────────────────────────────────
+function renderIssuesByMonth(months, labels) {
+  if (!G) return;
+
+  const repos = Object.keys(G.repos);
+  const datasets = repos
+    .map((repo, i) => ({
+      label: repo,
+      data: months.map(m => ((G.repos[repo].closedIssues || {}).byMonth || {})[m] || 0),
+      backgroundColor: REPO_COLORS[i % REPO_COLORS.length],
+      stack: 'issues',
+    }))
+    .filter(d => d.data.some(v => v > 0));
+
+  const hasData = datasets.length > 0;
+  toggleNoData('chart-issues-month', 'nd-issues-month', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-issues-month', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('issues closed'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Releases per month + avg days line ───────────────────────────────────────
+function renderReleases(months, labels) {
+  if (!R) return;
+  const counts = months.map(m => (R.byMonth[m] || {}).count || 0);
+  const gaps = months.map(m => (R.byMonth[m] || {}).avgDaysBetweenReleases ?? null);
+  const hasData = counts.some(v => v > 0);
+  toggleNoData('chart-releases', 'nd-releases', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-releases', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type: 'bar', label: 'Releases', data: counts, backgroundColor: '#10b981', yAxisID: 'y' },
+        { type: 'line', label: 'Avg days between', data: gaps, borderColor: '#f59e0b',
+          backgroundColor: 'transparent', pointRadius: 4, tension: 0.3, yAxisID: 'y2' },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+        y: { ticks: { font: { size: 11 } }, title: { display: true, text: 'count', font: { size: 11 } } },
+        y2: { position: 'right', ticks: { font: { size: 11 } },
+              title: { display: true, text: 'days', font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+function renderReleaseSize(months, labels) {
+  if (!R) return;
+  const items = months.map(m => (R.byMonth[m] || {}).totalItems || 0);
+  const hasData = items.some(v => v > 0);
+  toggleNoData('chart-release-size', 'nd-release-size', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-release-size', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Release note items', data: items, backgroundColor: '#6366f1' }],
+    },
+    options: baseOptions('items'),
+  });
+}
+
+// ── Incidents & tickets per month ─────────────────────────────────────────────
+function renderIncidents(months, labels) {
+  if (!P) return;
+  const incData = months.map(m => P.incidents.byMonth[m] || 0);
+  const tickData = months.map(m => P.tickets.byMonth[m] || 0);
+  const hasData = incData.some(v=>v>0) || tickData.some(v=>v>0);
+  toggleNoData('chart-incidents', 'nd-incidents', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-incidents', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Incidents', data: incData, backgroundColor: '#ef4444', stack: 's' },
+        { label: 'Tickets', data: tickData, backgroundColor: '#f97316', stack: 's' },
+      ],
+    },
+    options: { ...baseOptions('count'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+function renderIncidentTable() {
+  if (!P) return;
+  const list = P.incidents.list;
+  if (!list.length) { document.getElementById('incident-table').innerHTML = '<p style="color:#94a3b8;padding:16px">No incidents recorded</p>'; return; }
+
+  const rows = list.map(inc => {
+    const date = inc.enteredDate ? inc.enteredDate.slice(0,10) : '?';
+    const dur = inc.durationMinutes != null ? `${inc.durationMinutes}m` : '?';
+    const status = inc.status || '';
+    return `<tr>
+      <td style="padding:4px 8px;white-space:nowrap">${date}</td>
+      <td style="padding:4px 8px">${inc.affectedComponents || ''}</td>
+      <td style="padding:4px 8px">${inc.impact || ''}</td>
+      <td style="padding:4px 8px;white-space:nowrap">${dur}</td>
+      <td style="padding:4px 8px;color:${status.startsWith('Restored') ? '#16a34a' : '#dc2626'}">${status.split('.')[0]}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('incident-table').innerHTML =
+    `<table style="width:100%;border-collapse:collapse">
+       <thead><tr style="background:#f8fafc;font-weight:600;color:#475569">
+         <th style="padding:6px 8px;text-align:left">Date</th>
+         <th style="padding:6px 8px;text-align:left">Component</th>
+         <th style="padding:6px 8px;text-align:left">Impact</th>
+         <th style="padding:6px 8px;text-align:left">Duration</th>
+         <th style="padding:6px 8px;text-align:left">Status</th>
+       </tr></thead>
+       <tbody>${rows}</tbody>
+     </table>`;
+}
+
+// ── Dev vs Non-Dev per month (team) ──────────────────────────────────────────
+function renderDevNonDev(months, labels) {
+  if (!T) return;
+  const dev = months.map(m => {
+    let s = 0;
+    for (const pm of Object.values(T.byPerson)) s += (pm[m] || {}).dev || 0;
+    return Math.round(s * 10) / 10;
+  });
+  const nonDev = months.map(m => {
+    let s = 0;
+    for (const pm of Object.values(T.byPerson)) s += (pm[m] || {}).nonDev || 0;
+    return Math.round(s * 10) / 10;
+  });
+  const hasData = dev.some(v=>v>0) || nonDev.some(v=>v>0);
+  toggleNoData('chart-devnondev', 'nd-devnondev', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devnondev', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Dev', data: dev, backgroundColor: '#2563eb', stack: 's' },
+        { label: 'Non-Dev', data: nonDev, backgroundColor: '#94a3b8', stack: 's' },
+      ],
+    },
+    options: { ...baseOptions('hours'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Hours by task per month ───────────────────────────────────────────────────
+function renderTasksByMonth(months, labels) {
+  if (!T) return;
+
+  // Pick top tasks by total hours in range
+  const taskTotals = Object.entries(T.byTask)
+    .map(([task, mb]) => ({ task, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  const top = taskTotals.slice(0, 8);
+  const others = taskTotals.slice(8);
+
+  const datasets = top.map(({ task }, i) => ({
+    label: task || '(untagged)',
+    data: months.map(m => Math.round(((T.byTask[task] || {})[m] || 0) * 10) / 10),
+    backgroundColor: TASK_COLORS[i % TASK_COLORS.length],
+    stack: 's',
+  }));
+
+  if (others.length) {
+    datasets.push({
+      label: 'others',
+      data: months.map(m => Math.round(others.reduce((s, {task}) => s + ((T.byTask[task] || {})[m] || 0), 0) * 10) / 10),
+      backgroundColor: '#cbd5e1',
+      stack: 's',
+    });
+  }
+
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-tasks', 'nd-tasks', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-tasks', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: { ...baseOptions('hours'),
+      scales: { x: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+                y: { stacked: true, ticks: { font: { size: 11 } } } } },
+  });
+}
+
+// ── Hours by tag (horizontal bar, range total) ────────────────────────────────
+function renderTags(months) {
+  if (!T) return;
+  const tags = Object.entries(T.byTag)
+    .map(([tag, mb]) => ({ tag, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  toggleNoData('chart-tags', 'nd-tags', tags.length > 0);
+  if (!tags.length) return;
+
+  mkChart('chart-tags', {
+    type: 'bar',
+    data: {
+      labels: tags.map(t => t.tag),
+      datasets: [{ label: 'Hours', data: tags.map(t => Math.round(t.total * 10) / 10),
+        backgroundColor: tags.map((_, i) => CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Hours by project (horizontal bar, range total) ────────────────────────────
+function renderProjects(months) {
+  if (!T) return;
+  const SKIP = new Set(['Leave', 'Public Holiday']);
+  const projs = Object.entries(T.byProject)
+    .filter(([p]) => !SKIP.has(p))
+    .map(([p, mb]) => ({ p, total: sumOverMonths(mb, months) }))
+    .filter(t => t.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  toggleNoData('chart-projects', 'nd-projects', projs.length > 0);
+  if (!projs.length) return;
+
+  mkChart('chart-projects', {
+    type: 'bar',
+    data: {
+      labels: projs.map(t => t.p),
+      datasets: [{ label: 'Hours', data: projs.map(t => Math.round(t.total * 10) / 10),
+        backgroundColor: projs.map((_, i) => REPO_COLORS[i % REPO_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Hours per person per month ────────────────────────────────────────────────
+function renderPersonHours(months, labels) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const datasets = people.map((p, i) => ({
+    label: p,
+    data: months.map(m => Math.round(((T.byPerson[p][m] || {}).total || 0) * 10) / 10),
+    backgroundColor: PERSON_COLORS[i % PERSON_COLORS.length],
+  }));
+  const hasData = datasets.some(d => d.data.some(v => v > 0));
+  toggleNoData('chart-person-hours', 'nd-person-hours', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-person-hours', {
+    type: 'bar',
+    data: { labels, datasets },
+    options: baseOptions('hours'),
+  });
+}
+
+// ── Dev% per person per month (line) ─────────────────────────────────────────
+function renderDevPctPerson(months, labels) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const datasets = people.map((p, i) => ({
+    label: p,
+    data: months.map(m => {
+      const md = T.byPerson[p][m];
+      if (!md || !md.total) return null;
+      return Math.round(md.dev / md.total * 1000) / 10;
+    }),
+    borderColor: PERSON_COLORS[i % PERSON_COLORS.length],
+    backgroundColor: 'transparent',
+    pointRadius: 4,
+    tension: 0.3,
+    spanGaps: true,
+  }));
+  const hasData = datasets.some(d => d.data.some(v => v != null));
+  toggleNoData('chart-devpct-person', 'nd-devpct-person', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devpct-person', {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      ...baseOptions('%'),
+      scales: {
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+        y: { min: 0, max: 100, ticks: { font: { size: 11 }, callback: v => v + '%' } },
+      },
+    },
+  });
+}
+
+// ── Commits per person (horizontal bar, range total) ─────────────────────────
+function renderCommitsPerson(months) {
+  if (!G) return;
+
+  const byPerson = {};
+  for (const repo of Object.values(G.repos)) {
+    for (const c of repo.contributors) {
+      const total = sumOverMonths(c.byMonth || {}, months);
+      byPerson[c.login] = (byPerson[c.login] || 0) + total;
+    }
+  }
+
+  const sorted = Object.entries(byPerson)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  toggleNoData('chart-commits-person', 'nd-commits-person', sorted.length > 0);
+  if (!sorted.length) return;
+
+  mkChart('chart-commits-person', {
+    type: 'bar',
+    data: {
+      labels: sorted.map(([l]) => l),
+      datasets: [{ label: 'Commits', data: sorted.map(([, v]) => v),
+        backgroundColor: sorted.map((_, i) => CONTRIBUTOR_COLORS[i % CONTRIBUTOR_COLORS.length]) }],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 } } },
+        y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Dev vs Non-Dev per person (horizontal stacked bar, range total) ───────────
+function renderDevNonDevPerson(months) {
+  if (!T) return;
+  const people = Object.keys(T.byPerson);
+  const devTotals = people.map(p => Math.round(months.reduce((s, m) => s + ((T.byPerson[p][m] || {}).dev || 0), 0) * 10) / 10);
+  const nonDevTotals = people.map(p => Math.round(months.reduce((s, m) => s + ((T.byPerson[p][m] || {}).nonDev || 0), 0) * 10) / 10);
+
+  const hasData = devTotals.some(v=>v>0) || nonDevTotals.some(v=>v>0);
+  toggleNoData('chart-devnondev-person', 'nd-devnondev-person', hasData);
+  if (!hasData) return;
+
+  mkChart('chart-devnondev-person', {
+    type: 'bar',
+    data: {
+      labels: people,
+      datasets: [
+        { label: 'Dev', data: devTotals, backgroundColor: '#2563eb', stack: 's' },
+        { label: 'Non-Dev', data: nonDevTotals, backgroundColor: '#94a3b8', stack: 's' },
+      ],
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 11 } } },
+        y: { stacked: true, ticks: { font: { size: 11 } }, grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────────
+(function init() {
+  const d = new Date(G.generatedAt);
+  document.getElementById('data-date').textContent =
+    `Data as of ${d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}`;
+
+  const sel = document.getElementById('range-select');
+  sel.addEventListener('change', () => render(parseInt(sel.value)));
+  render(parseInt(sel.value));
+})();
+</script>
+</body>
+</html>
